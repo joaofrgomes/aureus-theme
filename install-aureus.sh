@@ -50,8 +50,9 @@ if [ ! -f "$SCRIPT_DIR/aureus.css" ] || [ ! -f "$SCRIPT_DIR/aureus.js" ]; then
 fi
 
 echo "Target app: $APP"
-echo "WARNING: THIS MODIFIES DRAW.IO.APP AND PERMANENTLY BREAKS APPLE SIGNING AND AUTOMATIC UPDATES."
-echo "The uninstaller cannot restore Apple's original signature or automatic updates;"
+echo "WARNING: THIS MODIFIES DRAW.IO.APP AND BREAKS APPLE SIGNING AND AUTOMATIC UPDATES ON THE INSTALLED COPY."
+echo "If you choose Option 2 (zipped backup), the uninstaller will prefer that archive to restore the original bundle."
+echo "If you only keep Option 1 (app.asar.bak), the uninstaller cannot restore Apple's signature or automatic updates;"
 echo "getting them back later requires a fresh download of draw.io from the project's GitHub releases page:"
 echo "  $RELEASE_URL"
 
@@ -63,8 +64,50 @@ if [ -t 0 ]; then
   esac
 fi
 
+# Offer a choice between an internal app.asar backup or a zipped full-bundle archive
+APP_KB=$(du -sk "$APP" 2>/dev/null | awk '{print $1}')
+APP_KB="${APP_KB:-0}"
+ASAR_KB=$(du -sk "$RES/app.asar" 2>/dev/null | awk '{print $1}')
+ASAR_KB="${ASAR_KB:-0}"
+
+ASAR_MB=$(( (ASAR_KB + 512) / 1024 ))
+if [ ! -f "$RES/app.asar.bak" ] && [ -f "$RES/app.asar" ]; then
+  OPTION2_KB=$(( APP_KB + ASAR_KB ))
+else
+  OPTION2_KB="$APP_KB"
+fi
+OPTION2_MB=$(( (OPTION2_KB + 512) / 1024 ))
+
+BACKUP_DIR="$HOME/Downloads"
+[ -d "$BACKUP_DIR" ] || BACKUP_DIR="$HOME/Desktop"
+
+echo "Backup options before patching (note: patching still ad-hoc signs $APP and breaks automatic updates):"
+echo "  1) Internal support file \"app.asar\" backed up inside of the app bundle itself (occupies less disk space, ~${ASAR_MB} MB, but full removal and support for automatic updates requires download from $RELEASE_URL)"
+echo "  2) Full draw.io.app zipped to $BACKUP_DIR plus app.asar.bak fallback (requires ~${OPTION2_MB} MB disk space for a local, untouched archive you can unzip and recover from)"
+
+BACKUP_CHOICE="1"
+if [ -t 0 ]; then
+  read -r -p "Choose backup option [1/2] (default 1): " choice
+  case "$choice" in
+    2) BACKUP_CHOICE="2" ;;
+    *) BACKUP_CHOICE="1" ;;
+  esac
+fi
+
 # Preserve a pristine backup of stock app.asar for clean uninstalls and re-runs
-if [ ! -f "$RES/app.asar.bak" ]; then
+if [ "$BACKUP_CHOICE" = "2" ]; then
+  STAMP=$(date +%Y%m%d-%H%M%S)
+  BACKUP_ZIP="$BACKUP_DIR/draw.io-stock-$STAMP.zip"
+  echo "Creating zipped backup at $BACKUP_ZIP (needs ~${OPTION2_MB} MB)..."
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$BACKUP_ZIP"
+  ZIP_KB=$(du -sk "$BACKUP_ZIP" 2>/dev/null | awk '{print $1}')
+  ZIP_MB=$(( ((ZIP_KB:-0) + 512) / 1024 ))
+  echo "Saved stock backup archive: $BACKUP_ZIP (~${ZIP_MB} MB)"
+  if [ ! -f "$RES/app.asar.bak" ] && [ -f "$RES/app.asar" ]; then
+    cp "$RES/app.asar" "$RES/app.asar.bak"
+    echo "Also saved app.asar.bak so uninstall-aureus.sh can still revert the bundle."
+  fi
+elif [ ! -f "$RES/app.asar.bak" ] && [ -f "$RES/app.asar" ]; then
   cp "$RES/app.asar" "$RES/app.asar.bak"
   echo "Backed up stock app.asar -> app.asar.bak"
 fi

@@ -1516,13 +1516,19 @@ html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(img.g
 }
 
 html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td,
-html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:not(:last-child) :is(span, div, a, label) {
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:not(:last-child) :is(span, div, a, label):not(.geSmMenuHint):not(.geSmMenuHint *) {
   color: light-dark(#1D1D1F, #ECECEC) !important;
   -webkit-text-fill-color: light-dark(#1D1D1F, #ECECEC) !important;
 }
 
 html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td.mxPopupMenuIcon {
   color: light-dark(#636366, #A0A0A5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem .geSmMenuHint,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem .geSmMenuHint * {
+  color: var(--sm-text-2) !important;
+  -webkit-text-fill-color: var(--sm-text-2) !important;
 }
 
 html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:last-child:not(:empty),
@@ -1537,9 +1543,15 @@ html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopu
 }
 
 html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td,
-html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label) {
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label):not(.geSmMenuHint):not(.geSmMenuHint *) {
   color: var(--sm-on-accent) !important;
   -webkit-text-fill-color: var(--sm-on-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover .geSmMenuHint,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover .geSmMenuHint * {
+  color: color-mix(in srgb, var(--sm-on-accent) 85%, transparent) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sm-on-accent) 85%, transparent) !important;
 }
 
 html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child:not(:empty),
@@ -1562,11 +1574,19 @@ html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedE
 }
 
 html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td,
-html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td :is(span, div, a, label),
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td :is(span, div, a, label):not(.geSmMenuHint):not(.geSmMenuHint *),
 html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td,
-html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label) {
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label):not(.geSmMenuHint):not(.geSmMenuHint *) {
   color: light-dark(#1D1D1F, #ECECEC) !important;
   -webkit-text-fill-color: light-dark(#1D1D1F, #ECECEC) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) .geSmMenuHint,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) .geSmMenuHint *,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover .geSmMenuHint,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover .geSmMenuHint * {
+  color: var(--sm-text-2) !important;
+  -webkit-text-fill-color: var(--sm-text-2) !important;
 }
 
 html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td:last-child::after,
