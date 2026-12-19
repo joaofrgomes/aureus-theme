@@ -13,6 +13,8 @@
 
 set -e
 
+RELEASE_URL="https://github.com/jgraph/drawio-desktop/releases"
+
 # ------------------------------------------------------------------------------
 # 1. Locate draw.io.app & Verify Preconditions
 # ------------------------------------------------------------------------------
@@ -48,6 +50,18 @@ if [ ! -f "$SCRIPT_DIR/aureus.css" ] || [ ! -f "$SCRIPT_DIR/aureus.js" ]; then
 fi
 
 echo "Target app: $APP"
+echo "WARNING: THIS MODIFIES DRAW.IO.APP AND PERMANENTLY BREAKS APPLE SIGNING AND AUTOMATIC UPDATES."
+echo "The uninstaller cannot restore Apple's original signature or automatic updates;"
+echo "getting them back later requires a fresh download of draw.io from the project's GitHub releases page:"
+echo "  $RELEASE_URL"
+
+if [ -t 0 ]; then
+  read -r -p "Continue patching and ad-hoc signing $APP? [y/N] " reply
+  case "$reply" in
+    [Yy]*) ;;
+    *) echo "Aborted."; exit 1 ;;
+  esac
+fi
 
 # Preserve a pristine backup of stock app.asar for clean uninstalls and re-runs
 if [ ! -f "$RES/app.asar.bak" ]; then
