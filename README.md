@@ -2,6 +2,8 @@
 
 **Aureus** transforms **draw.io Desktop**'s brand new Fusion interface into a native-looking macOS app experience. Built on top of Fusion's layout engine, it brings authentic Apple SF Pro typography and SF Symbols interface widgets, clothoidal curve rounded elements, macOS overlay scrollbars, live system accent colour synchronisation, inactive-window graphite desaturation, and OS-aware sidebar layouts from **macOS Big Sur through Golden Gate**.
 
+> **Experimental & Unsupported Notice:** Aureus is an experimental, unsupported UI/UX demonstration that patches `app.asar` and applies an ad-hoc code signature (`codesign --force --deep --sign -`). This breaks **Squirrel.Mac** automatic updates—and **running `uninstall-aureus.sh` does not restore Apple's original Developer ID signature or automatic update path**. To return to an official, auto-updating build, delete `draw.io.app` and install a fresh release from [draw.io Desktop releases](https://github.com/jgraph/drawio-desktop/releases). Please verify any issues on an unpatched, fresh install before reporting them upstream.
+
 ---
 
 ## Requirements
@@ -60,19 +62,21 @@ To uninstall from a custom bundle location, pass the same path argument:
 bash uninstall-aureus.sh "/Volumes/YourDrive/Applications/draw.io.app"
 ```
 
+> **Important – Not a full signature rollback:** `uninstall-aureus.sh` restores the backed-up `app.asar` contents, **but re-signs the app bundle ad hoc** (`codesign --force --deep --sign -`). Automatic updates via Squirrel.Mac will remain broken on that bundle—delete the app and reinstall from official releases to restore stock signing and updates.
+
 ---
 
 ## Configuration & Overrides
 
 - **System Floating Sidebar Preference (Tahoe & Golden Gate):** Evaluated on launch via `NSSplitViewItemSidebarDefaultsToFloatingAppearance` (checks `com.jgraph.drawio.desktop` first, then `-g` / `NSGlobalDomain`).
 - **System Scrollbar Visibility (`AppleShowScrollBars`):** Checked via `defaults` (app domain first, then `-g` / `NSGlobalDomain`) and pushed live to `window.__setAureusShowScrollBars` so the diagram canvas scrollbars, corner spacing, and floating pill offsets update immediately when set to *Always*.
-- **draw.io JSON Configuration:** Set `"aureusEra": "tahoe"` or `"aureusEra": "goldengate"` inside draw.io's Configuration JSON (`Extras > Configuration...`) to pin a specific sidebar layout regardless of OS version.
+- **draw.io JSON Configuration:** Set `"aureusEra": "tahoe"` or `"aureusEra": "goldengate"` inside draw.io's Configuration JSON (`Extras > Configuration...`) to pin a specific sidebar layout regardless of OS version. *(Note: on unmodified official builds, only CSS rules scoped to `body.geEditor.geSimpleModern` can be carried through Configuration's custom CSS fields; JS hooks and OS-bridging features are not supported without patching.)*
 
 ---
 
 ## Further Extensibility & Creating Custom Themes
 
-Under the hood, Aureus includes a theme-injection engine built on top of draw.io's **Fusion** (`geSimpleModern`) architecture, making it straightforward to fork or adapt into your own custom desktop themes:
+Under the hood, Aureus includes a theme-injection engine built on top of draw.io's **Fusion** (`geSimpleModern`) architecture, making it straightforward to fork or adapt into experimental local builds:
 
 - **Isolated CSS Scope:** All styling rules are gated under `body.geEditor.geSimpleModern.geAureus` and drive draw.io's native semantic tokens (`--sm-surface`, `--sm-accent`, `--sm-border`, `--sm-text`, etc.) via `light-dark()`, so swapping the palette or corner radii requires zero changes to core editor markup.
 - **Reusable ASAR Patcher (`install-aureus.sh`):** The installer cleanly extracts `app.asar`, registers custom theme entries in draw.io's native Theme menu, injects Aureus-gated View-menu toggles and `appMenu` refresh hooks, injects your stylesheet and runtime script, and recomputes Electron's SHA-256 block integrity hashes automatically.
@@ -82,14 +86,14 @@ Under the hood, Aureus includes a theme-injection engine built on top of draw.io
 
 ## Status & Maintenance
 
-`v1.0-build10` is published as a complete snapshot—an exercise in art direction, typography and UX research, and AI-assisted prototyping. While no ongoing maintenance schedule is promised, forks, pull requests, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
+`v1.0-build10` is published as an experimental snapshot—an exercise in art direction, typography and UX research, and AI-assisted prototyping. It is not supported for production use or upstream bug reports, and no ongoing maintenance schedule is promised. Forks, experiments, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
 
 ---
 
 ## Roadmap
 
 - **Refinements for Legacy macOS UI:** Further tune interface elements for **macOS Sequoia** and earlier releases by adding more OS-specific eras.
-- **Standalone Plugin Theme Engine:** Decouple the underlying injection and OS-bridging engine from individual themes so users can install, switch, and share multiple self-contained themes from an external themes folder without re-patching `app.asar`.
+- **Experimental / Fork-Only Theme Engine:** Explore decoupling the injection and OS-bridging layer from Aureus for local forks—noting that **unmodified official builds cannot support external theme folders or custom JS plugins** after external plugins were removed in `31.1.4` and given current CSP restrictions.
 
 ---
 
