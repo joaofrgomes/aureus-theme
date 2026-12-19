@@ -15,6 +15,13 @@ set -e
 
 RELEASE_URL="https://github.com/jgraph/drawio-desktop/releases"
 
+is_stock_bundle() {
+  local bundle="$1"
+  [ -d "$bundle" ] || return 1
+  codesign --verify --deep --strict "$bundle" 2>/dev/null &&
+    ! codesign -dv "$bundle" 2>&1 | grep -q 'Signature=adhoc'
+}
+
 # ------------------------------------------------------------------------------
 # 1. Locate draw.io.app & Verify Preconditions
 # ------------------------------------------------------------------------------
@@ -81,17 +88,22 @@ OPTION2_MB=$(( (OPTION2_KB + 512) / 1024 ))
 BACKUP_DIR="$HOME/Downloads"
 [ -d "$BACKUP_DIR" ] || BACKUP_DIR="$HOME/Desktop"
 
-echo "Backup options before patching (note: patching still ad-hoc signs $APP and breaks automatic updates):"
-echo "  1) Internal support file \"app.asar\" backed up inside of the app bundle itself (occupies less disk space, ~${ASAR_MB} MB, but full removal and support for automatic updates requires download from $RELEASE_URL)"
-echo "  2) Full draw.io.app zipped to $BACKUP_DIR plus app.asar.bak fallback (requires ~${OPTION2_MB} MB disk space for a local, untouched archive you can unzip and recover from)"
-
 BACKUP_CHOICE="1"
-if [ -t 0 ]; then
-  read -r -p "Choose backup option [1/2] (default 1): " choice
-  case "$choice" in
-    2) BACKUP_CHOICE="2" ;;
-    *) BACKUP_CHOICE="1" ;;
-  esac
+if is_stock_bundle "$APP"; then
+  echo "Backup options before patching (note: patching still ad-hoc signs $APP and breaks automatic updates):"
+  echo "  1) Internal support file \"app.asar\" backed up inside of the app bundle itself (occupies less disk space, ~${ASAR_MB} MB, but full removal and support for automatic updates requires download from $RELEASE_URL)"
+  echo "  2) Full draw.io.app zipped to $BACKUP_DIR plus app.asar.bak fallback (requires ~${OPTION2_MB} MB disk space for a local, untouched archive you can unzip and recover from)"
+
+  if [ -t 0 ]; then
+    read -r -p "Choose backup option [1/2] (default 1): " choice
+    case "$choice" in
+      2) BACKUP_CHOICE="2" ;;
+      *) BACKUP_CHOICE="1" ;;
+    esac
+  fi
+else
+  echo "Note: $APP is not a verified stock/Apple-signed bundle (it may already be patched or ad-hoc signed)."
+  echo "Skipping full-bundle stock zip creation so a patched bundle is never saved as a stock archive."
 fi
 
 # Preserve a pristine backup of stock app.asar for clean uninstalls and re-runs
@@ -101,7 +113,7 @@ if [ "$BACKUP_CHOICE" = "2" ]; then
   echo "Creating zipped backup at $BACKUP_ZIP (needs ~${OPTION2_MB} MB)..."
   ditto -c -k --sequesterRsrc --keepParent "$APP" "$BACKUP_ZIP"
   ZIP_KB=$(du -sk "$BACKUP_ZIP" 2>/dev/null | awk '{print $1}')
-  ZIP_MB=$(( ((ZIP_KB:-0) + 512) / 1024 ))
+  ZIP_MB=$(( (${ZIP_KB:-0} + 512) / 1024 ))
   echo "Saved stock backup archive: $BACKUP_ZIP (~${ZIP_MB} MB)"
   if [ ! -f "$RES/app.asar.bak" ] && [ -f "$RES/app.asar" ]; then
     cp "$RES/app.asar" "$RES/app.asar.bak"

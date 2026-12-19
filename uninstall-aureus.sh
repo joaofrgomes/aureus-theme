@@ -3,15 +3,23 @@
 # Aureus Native Theme Uninstaller for draw.io Desktop (macOS)
 #
 # Prefers restoring the full, originally signed draw.io.app bundle from a
-# zipped stock backup (draw.io-stock-*.zip in ~/Downloads or ~/Desktop).
+# zipped stock backup (draw.io-stock-*.zip in ~/Downloads or ~/Desktop),
+# after verifying it passes strict code-signing and is not ad-hoc signed.
 # Falls back to restoring the backed-up app.asar.bak and ad-hoc signing if
-# no zip archive is present, then provides guidance for a fresh download from
-# the official draw.io Desktop GitHub releases page.
+# no verified stock zip archive is present, then provides guidance for a
+# fresh download from the official draw.io Desktop GitHub releases page.
 # ==============================================================================
 
 set -e
 
 RELEASE_URL="https://github.com/jgraph/drawio-desktop/releases"
+
+is_stock_bundle() {
+  local bundle="$1"
+  [ -d "$bundle" ] || return 1
+  codesign --verify --deep --strict "$bundle" 2>/dev/null &&
+    ! codesign -dv "$bundle" 2>&1 | grep -q 'Signature=adhoc'
+}
 
 # ------------------------------------------------------------------------------
 # 1. Locate draw.io.app & Verify Preconditions
@@ -41,7 +49,7 @@ if pgrep -x "draw.io" >/dev/null; then
 fi
 
 # ------------------------------------------------------------------------------
-# 2. Prefer Zipped Full-Bundle Backup (Option 2) Before app.asar.bak Fallback
+# 2. Prefer Verified Zipped Full-Bundle Backup (Option 2) Before app.asar.bak
 # ------------------------------------------------------------------------------
 ZIP_CANDIDATE=$(ls -t "$HOME/Downloads"/draw.io-stock-*.zip "$HOME/Desktop"/draw.io-stock-*.zip 2>/dev/null | head -n 1 || true)
 
@@ -55,6 +63,10 @@ if [ -n "$ZIP_CANDIDATE" ] && [ -f "$ZIP_CANDIDATE" ]; then
 
   if [ -z "$RESTORED_APP" ]; then
     echo "Could not find draw.io.app inside $ZIP_CANDIDATE; falling back to app.asar.bak."
+    rm -rf "$STAGE_DIR"
+  elif ! is_stock_bundle "$RESTORED_APP"; then
+    echo "Warning: $ZIP_CANDIDATE is not a verified stock/Apple-signed bundle (it may be an older patched build)."
+    echo "Refusing to claim Apple's signature or automatic updates are preserved; falling back to app.asar.bak."
     rm -rf "$STAGE_DIR"
   else
     rm -rf "$APP"
