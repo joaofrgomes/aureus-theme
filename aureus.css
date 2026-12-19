@@ -1,0 +1,1628 @@
+/* ============================================================================
+ * Aureus Native macOS Theme Stylesheet for draw.io
+ *
+ * Transforms draw.io's Fusion (SimpleModern) interface into a native macOS
+ * desktop experience with dynamic macOS system accent color inheritance,
+ * inactive-window graphite desaturation, Apple squircle geometry, SF Pro
+ * typography & SF Symbols glyphs, overlay scrollbars, and era-aware sidebar
+ * layouts (Golden Gate / Big Sur–Sequoia flat vs. Tahoe floating glass).
+ * ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+ * 1. Core Design Tokens & macOS System Accent Inheritance
+ * ---------------------------------------------------------------------------- */
+body.geEditor.geSimpleModern.geAureus,
+body.geEditor.geSimpleModern.geAureus .geInlineToolbarUi {
+  --sm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif !important;
+  --sm-r-s: 8px !important;
+  --sm-r-m: 11px !important;
+  --sm-r-l: 16px !important;
+  --sm-e2:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.85)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55)) !important;
+  --sm-e3: var(--sm-e2) !important;
+
+  /* Dynamic macOS accent color (defaults to Aureus signature amber #ef8f23) */
+  --sm-accent-base: var(--sm-system-accent, #ef8f23);
+  --sm-on-accent-base: var(--sm-system-on-accent, #ffffff);
+  --sm-accent: var(--sm-accent-base) !important;
+  --sm-accent-hover: color-mix(in srgb, var(--sm-accent-base) 86%, black) !important;
+  --sm-accent-soft: color-mix(in srgb, var(--sm-accent-base) 16%, transparent) !important;
+  --sm-on-accent: var(--sm-on-accent-base) !important;
+  --sm-thumb: #ffffff !important;
+  --sm-focus-color: var(--sm-accent-base) !important;
+  --sm-focus: 0 0 0 3px color-mix(in srgb, var(--sm-accent-base) 35%, transparent) !important;
+  --sm-solid-accent: color-mix(in srgb, var(--sm-accent-base) 96%, black) !important;
+  --sm-solid-accent-hover: color-mix(in srgb, var(--sm-accent-base) 88%, white) !important;
+  --sm-switch-on: color-mix(in srgb, var(--sm-accent-base) 95%, black) !important;
+
+  /* Map draw.io internal component tokens to the active macOS accent */
+  --drawio-blue: var(--sm-accent-base) !important;
+  --drawio-blue-hover: var(--sm-accent-hover) !important;
+  --primary-color: var(--sm-solid-accent) !important;
+  --primary-hover-color: var(--sm-solid-accent-hover) !important;
+  --accent-color: var(--sm-accent-base) !important;
+  --accent-hover-color: var(--sm-accent-hover) !important;
+  --accent-text-color: var(--sm-accent-base) !important;
+  --focus-color: var(--sm-accent-base) !important;
+  --color-border-focus: var(--sm-accent-base) !important;
+  --auth-focus: var(--sm-accent-base) !important;
+  --active-color: var(--sm-accent-base) !important;
+  --active-item-color: var(--sm-accent-soft) !important;
+  --highlight-color: var(--sm-accent-soft) !important;
+  --selected-color: var(--sm-accent-soft) !important;
+  --selected-hover-color: color-mix(in srgb, var(--sm-accent-base) 22%, transparent) !important;
+  --omnibox-accent: var(--sm-accent-base) !important;
+  --omnibox-accent-text: var(--sm-accent-base) !important;
+  --omnibox-active: var(--sm-accent-soft) !important;
+  --about-accent: var(--sm-accent-base) !important;
+  --cd-accent: var(--sm-accent-base) !important;
+  --cfg-accent: var(--sm-accent-base) !important;
+  --dl-accent: var(--sm-accent-base) !important;
+  --ds-accent: var(--sm-accent-base) !important;
+  --es-accent: var(--sm-accent-base) !important;
+  --fm-accent: var(--sm-accent-base) !important;
+  --id-accent: var(--sm-accent-base) !important;
+  --lc-accent: var(--sm-accent-base) !important;
+  --le-accent: var(--sm-accent-base) !important;
+  --mt-accent: var(--sm-accent-base) !important;
+  --pr-accent: var(--sm-accent-base) !important;
+  --prop-accent-color: var(--sm-accent-base) !important;
+  --prop-accent-text-color: var(--sm-accent-base) !important;
+  --rd-accent: var(--sm-accent-base) !important;
+  --rl-accent: var(--sm-accent-base) !important;
+  --se-accent: var(--sm-accent-base) !important;
+  --st-accent: var(--sm-accent-base) !important;
+  --tb-accent: var(--sm-accent-base) !important;
+  accent-color: var(--sm-accent-base) !important;
+
+  /* Native Apple Light/Dark surface, border, and label palette */
+  --sm-surface: light-dark(#F2F2F7, #242424) !important;
+  --sm-surface-2: light-dark(#E5E5EA, #2E2E2E) !important;
+  --sm-surface-3: light-dark(#D8D8DF, #3A3A3A) !important;
+  --sm-raised: light-dark(#FFFFFF, #282828) !important;
+  --sm-field: light-dark(#FFFFFF, #323232) !important;
+  --sm-field-border: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.08)) !important;
+  --sm-canvas: light-dark(#E5E5EA, #161616) !important;
+  --sm-border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.10)) !important;
+  --sm-border-strong: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18)) !important;
+  --sm-hairline: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)) !important;
+  --sm-text: light-dark(#1D1D1F, #ECECEC) !important;
+  --sm-text-2: light-dark(#636366, #A0A0A5) !important;
+  --sm-text-3: light-dark(#86868B, #88888D) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. Dark Mode Accent Adjustments
+ * ---------------------------------------------------------------------------- */
+body.geEditor.geDarkMode.geSimpleModern.geAureus,
+body.geEditor.geDarkMode.geSimpleModern.geAureus .geInlineToolbarUi {
+  --sm-accent-hover: color-mix(in srgb, var(--sm-accent-base) 84%, white) !important;
+  --sm-accent-soft: color-mix(in srgb, var(--sm-accent-base) 18%, transparent) !important;
+  --sm-focus: 0 0 0 3px color-mix(in srgb, var(--sm-accent-base) 38%, transparent) !important;
+  --dark-accent-color: var(--sm-accent-base) !important;
+  --dark-accent-text-color: var(--sm-accent-base) !important;
+  --dark-active-accent-color: var(--sm-accent-base) !important;
+  --dark-active-item-color: var(--sm-accent-soft) !important;
+  --dark-focus-color: var(--sm-accent-base) !important;
+  --dark-highlight-color: var(--sm-accent-soft) !important;
+  --dark-inverse-active-color: var(--sm-accent-base) !important;
+}
+/* ----------------------------------------------------------------------------
+ * 3. Inactive / Unfocused Window Graphite Desaturation (Native macOS Behavior)
+ * ---------------------------------------------------------------------------- */
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus,
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus .geInlineToolbarUi {
+  --sm-accent-base: #8e8e93 !important;
+  --sm-accent: light-dark(#636366, #A0A0A5) !important;
+  --sm-accent-hover: light-dark(#636366, #A0A0A5) !important;
+  --sm-accent-soft: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --sm-solid-accent: light-dark(#D1D1D6, #464443) !important;
+  --sm-solid-accent-hover: light-dark(#D1D1D6, #464443) !important;
+  --sm-switch-on: light-dark(#D1D1D6, #464443) !important;
+  --sm-on-accent: light-dark(#3A3A3C, #e5e5e5) !important;
+  --sm-focus-color: light-dark(#8e8e93, #636366) !important;
+  --drawio-blue: light-dark(#636366, #A0A0A5) !important;
+  --drawio-blue-hover: light-dark(#636366, #A0A0A5) !important;
+  --primary-color: light-dark(#D1D1D6, #464443) !important;
+  --primary-hover-color: light-dark(#D1D1D6, #464443) !important;
+  --accent-color: light-dark(#636366, #A0A0A5) !important;
+  --accent-hover-color: light-dark(#636366, #A0A0A5) !important;
+  --accent-text-color: light-dark(#636366, #A0A0A5) !important;
+  --focus-color: light-dark(#8e8e93, #636366) !important;
+  --color-border-focus: light-dark(#8e8e93, #636366) !important;
+  --auth-focus: light-dark(#8e8e93, #636366) !important;
+  --active-color: light-dark(#636366, #A0A0A5) !important;
+  --active-item-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --highlight-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --selected-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --selected-hover-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --omnibox-accent: light-dark(#636366, #A0A0A5) !important;
+  --omnibox-accent-text: light-dark(#636366, #A0A0A5) !important;
+  --omnibox-active: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --about-accent: light-dark(#636366, #A0A0A5) !important;
+  --cd-accent: light-dark(#636366, #A0A0A5) !important;
+  --cfg-accent: light-dark(#636366, #A0A0A5) !important;
+  --dl-accent: light-dark(#636366, #A0A0A5) !important;
+  --ds-accent: light-dark(#636366, #A0A0A5) !important;
+  --es-accent: light-dark(#636366, #A0A0A5) !important;
+  --fm-accent: light-dark(#636366, #A0A0A5) !important;
+  --id-accent: light-dark(#636366, #A0A0A5) !important;
+  --lc-accent: light-dark(#636366, #A0A0A5) !important;
+  --le-accent: light-dark(#636366, #A0A0A5) !important;
+  --mt-accent: light-dark(#636366, #A0A0A5) !important;
+  --pr-accent: light-dark(#636366, #A0A0A5) !important;
+  --prop-accent-color: light-dark(#636366, #A0A0A5) !important;
+  --prop-accent-text-color: light-dark(#636366, #A0A0A5) !important;
+  --rd-accent: light-dark(#636366, #A0A0A5) !important;
+  --rl-accent: light-dark(#636366, #A0A0A5) !important;
+  --se-accent: light-dark(#636366, #A0A0A5) !important;
+  --st-accent: light-dark(#636366, #A0A0A5) !important;
+  --tb-accent: light-dark(#636366, #A0A0A5) !important;
+  --dark-accent-color: light-dark(#636366, #A0A0A5) !important;
+  --dark-accent-text-color: light-dark(#636366, #A0A0A5) !important;
+  --dark-active-accent-color: light-dark(#636366, #A0A0A5) !important;
+  --dark-active-item-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --dark-focus-color: light-dark(#8e8e93, #636366) !important;
+  --dark-highlight-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11)) !important;
+  --dark-inverse-active-color: light-dark(#636366, #A0A0A5) !important;
+  accent-color: light-dark(#8e8e93, #636366) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. System SF Pro Typography Enforcement
+ * ---------------------------------------------------------------------------- */
+body.geEditor.geSimpleModern.geAureus,
+body.geEditor.geSimpleModern.geAureus :is(.geSmTopBar, .geSmFormat, .geSidebarContainer, .geTabContainer, .geSmDialog, .geSmPopover, .geSmMenu, .geSmBottomBar, .geSmHome, .geSmBrowser, .geOmniboxBar),
+body.geEditor.geSimpleModern.geAureus :is(button, input, select, textarea, label, span, div, a, td, th),
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu * {
+  font-family: var(--sm-font) !important;
+  -webkit-font-smoothing: auto !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. Shared Pinched Toolbar Grid (macOS 11+ Big Sur -> Tahoe)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar {
+  grid-area: 1 / 2 / 2 / 4 !important;
+  min-width: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geFormatContainer) {
+  grid-area: 1 / 1 / 4 / 2 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geFormatContainer {
+  grid-area: 1 / 4 / 4 / 5 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmRailBar {
+  grid-area: 1 / 5 / 4 / 6 !important;
+  border: 0 !important;
+  box-shadow: inset 1px 0 0 0 var(--sm-border) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarFooter {
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 0 var(--sm-border) !important;
+  z-index: 4 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geRuler {
+  z-index: 3 !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. Era Modifier A: Golden Gate & Big Sur–Sequoia (Flush Sidebars + 1px Dividers)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer,
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer:not(.geFormatContainer),
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer.geFormatContainer.geSmFormat {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  corner-shape: round !important;
+  border-width: 0px !important;
+  border-style: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate.geSmShapesOpen .geDiagramContainer:not(.geRulerContainer) {
+  margin-left: -10px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate.geSmShapesOpen .geDiagramContainer.geRulerContainer {
+  margin-left: calc(var(--ge-ruler-size, 14px) - 10px) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer:not(.geFormatContainer)::after,
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer.geFormatContainer.geSmFormat::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 1px !important;
+  background: var(--sm-border) !important;
+  pointer-events: none !important;
+  z-index: 9 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer.geFormatContainer.geSmFormat::before {
+  left: 0 !important;
+  right: auto !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarContainer:not(.geFormatContainer)::after {
+  right: 0 !important;
+  left: auto !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate :is(.geSmHeader, .geSmMoreHeader, .geSmShapesHeader),
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate :is(.geFormatContainer, .geSmFormat) > div:first-child,
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarFooter {
+  background: var(--sm-surface) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  z-index: 4 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusGoldenGate .geSidebarFooter {
+  box-shadow: inset 0 1px 0 0 var(--sm-border) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 7. Era Modifier B: macOS Tahoe (Floating 16px Clothoidal Sidebars + Glass Rim)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe :is(.geSidebarContainer, .geFormatContainer, .geSmFormat) {
+  border-radius: 16px !important;
+  corner-shape: superellipse(1.5) !important;
+  background: var(--sm-raised) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe :is(.geSidebarContainer:not(.geFormatContainer), .geSidebarContainer.geFormatContainer.geSmFormat)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 16px !important;
+  corner-shape: superellipse(1.5) !important;
+  box-shadow: var(--sm-e2) !important;
+  pointer-events: none !important;
+  z-index: 10 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe .geSidebarContainer:not(.geFormatContainer) {
+  margin: 8px 0 8px 8px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe :is(.geFormatContainer, .geSmFormat) {
+  margin: 8px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe.geSmShapesOpen .geSmTopBar {
+  margin-left: 8px !important;
+  width: calc(100% - 8px) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe :is(.geSmHeader, .geSmMoreHeader, .geSmShapesHeader),
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe :is(.geFormatContainer, .geSmFormat) > div:first-child {
+  background: var(--sm-raised) !important;
+  border-radius: 16px 16px 0 0 !important;
+  corner-shape: superellipse(1.5) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  z-index: 4 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe .geSidebarFooter {
+  background: var(--sm-raised) !important;
+  border-radius: 0 0 16px 16px !important;
+  corner-shape: superellipse(1.5) !important;
+}
+/* ----------------------------------------------------------------------------
+ * 8. Continuous Superellipse (Squircle) Geometry & Pill Controls
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :where(.geSimpleModern, .geDialog, .geWindow, .mxPopupMenu, .geOmniboxBar, .geSmPopover),
+html body.geEditor.geSimpleModern.geAureus :where(.geSimpleModern, .geDialog, .geWindow, .mxPopupMenu, .geOmniboxBar, .geSmPopover) *:where(:not(.geDiagramContainer, .geDiagramContainer *, .geSidebarContainer, .geFormatContainer, .geSmFormat, .geSmTopBar)) {
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type="radio"], .geSmIconBtn:not(.geSmShareBtn):not([style*="width"]), .geSmTopBar .geSmToolPill .geSmTool, .geCommentsBadge, .geTabContainer .geTab.geControlTab, .geSmZoomBar .geSmIconBtn, .geSmInlineToolbar > div, .geSmShapesHandle, .geSmIconBtn.geSmBack, .geSmIconBtn.geSmClose, .geSmIconBtn.geSmShapesClose, .geSmIconBtn.geSmRailBtn, .geSmRailHosts .geSmIconBtn) {
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmFileBtn {
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmTopBar .geSmIconBtn:not(.geSmShareBtn):not([style*="width"]), .geSmTopBar .geSmToolPill .geSmTool, .geTabContainer .geTab.geControlTab, .geSmZoomBar .geSmIconBtn, .geSmShapesHandle, .geSmIconBtn.geSmRailBtn, .geSmRailHosts .geSmIconBtn) {
+  border-radius: 9999px !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmInlineToolbar {
+  padding: 3px !important;
+  gap: 2px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmInlineToolbar > div {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar :is(.geSmToolPill, .geSmShareBtn, .geSmSearchField, .geSmOmniField, .geSmPill, .geSmSegmented, input[type="search"], input[type="text"]),
+html body.geEditor.geSimpleModern.geAureus :is(.geSmSearchField, .geSmSearchField input, .geSmFindField, .geSmFindField input, .geFormatTitleContainer.geSmTabs, .geFormatTitleContainer.geSmTabs > *, .geSidebarContainer:not(.geFormatContainer) input:not([type="checkbox"]), .geSidebarContainer:not(.geFormatContainer) *:has(> input:not([type="checkbox"])), .geOmniboxBar, .geOmniboxBar input, span.geSmBadge, .geSmBadge, .geTabContainer, .geTabContainer .geTab.gePageTab, .geSmZoomBar, .geSmInlineToolbar, .geSmFloatBar:not(.geSmShapesHandle)) {
+  border-radius: 9999px !important;
+  corner-shape: superellipse(1.08) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geFormatContainer, .geSmFormat) :is(.geSmField:not(.geSmSearchField):not(.geSmFindField), .geSmField:not(.geSmSearchField):not(.geSmFindField) input, .geSmUnitInput, input[type="text"]:not(.geSmSearchField *):not(.geSmFindField *), input[type="number"]) {
+  border-radius: 9px !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geOmnibox.geSmOmnibox {
+  border-radius: 26px !important;
+  corner-shape: superellipse(1.08) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(button.geBtn, button.geSmSettingsAction) {
+  border-radius: 10px !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 9. Primary Action Buttons & Unfocused Toolbar Dimming
+ * ---------------------------------------------------------------------------- */
+html:focus-within body.geEditor.geSimpleModern.geAureus :is(.geSmShareBtn, .gePrimaryBtn, .geSmPastePrimary, .geTab.geActivePage, .geSmBadge.geAureusThemePill, .geSmOn:is(.geSmToggleChip, .geSmInlineToggle, .geSmInlineItem)),
+html:focus-within body.geEditor.geSimpleModern.geAureus .geSmFormat .geTidyPrimary,
+html:focus-within body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geItem.geActiveItem {
+  background: var(--sm-solid-accent) !important;
+  border-color: var(--sm-solid-accent) !important;
+  color: var(--sm-on-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmShareBtn, .gePrimaryBtn:not([disabled]), .geSmPastePrimary, .geSmBadge.geAureusThemePill):hover,
+html body.geEditor.geSimpleModern.geAureus .geSmFormat .geTidyPrimary:hover:not([disabled]) {
+  background: var(--sm-solid-accent-hover) !important;
+  border-color: var(--sm-solid-accent-hover) !important;
+  color: var(--sm-on-accent) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus :is(.geSmShareBtn, .gePrimaryBtn, .geSmPastePrimary, .geTab.geActivePage, .geSmBadge.geAureusThemePill, .geSmOn:is(.geSmToggleChip, .geSmInlineToggle, .geSmInlineItem), .geSidebarContainer a.geItem.geActiveItem),
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus .geSmFormat .geTidyPrimary {
+  background: var(--sm-solid-accent) !important;
+  border-color: var(--sm-solid-accent) !important;
+  color: var(--sm-on-accent) !important;
+  -webkit-text-fill-color: var(--sm-on-accent) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus .geSmLayers :is(.geSmLayerDot, [class*="Dot"], span[style*="border-radius: 50%"], span[style*="border-radius:999"]) {
+  background-color: light-dark(#8e8e93, #636366) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus input[type="range"] {
+  filter: grayscale(1) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus .geSmTopBar :is(.geSmIconBtn:not(.geSmShareBtn), .geSmTool, .geSmFileTitle) {
+  opacity: 0.55 !important;
+}
+/* ----------------------------------------------------------------------------
+ * 10. Native Desktop Cursors (Arrow on UI Chrome, I-Beam in Text, Hand on Links)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus *:not(.geDiagramContainer svg, .geDiagramContainer svg *, .geTab.gePageTab, .geTab.gePageTab *, .geHsplit, .geVsplit, input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea, [contenteditable="true"], [contenteditable="true"] *),
+html body.geEditor.geSimpleModern.geAureus :is([style*="cursor: pointer"], [style*="cursor:pointer"], [style*="cursor: hand"]):not(.geDiagramContainer *, a[href^="http"], a[href^="http"] *, a[target="_blank"], a[target="_blank"] *) {
+  cursor: default !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type="text"], input[type="search"], input[type="number"], input:not([type]), textarea, [contenteditable="true"], [contenteditable="true"] *) {
+  cursor: text !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.gePageTab,
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.gePageTab * {
+  cursor: move !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geDiagramContainer a, .geDiagramContainer a *, .geDiagramContainer [style*="cursor: pointer"], .geDiagramContainer [style*="cursor:pointer"], a[href^="http"], a[href^="https"], a[target="_blank"]),
+html body.geEditor.geSimpleModern.geAureus :is(a[href^="http"], a[href^="https"], a[target="_blank"]) * {
+  cursor: pointer !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 11. Native macOS Toggle Switches (38x16 Pill Track & Animated Thumb)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch) {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 16px !important;
+  padding: 2px !important;
+  border-radius: 9999px !important;
+  corner-shape: superellipse(1.08) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch)::after {
+  width: 22px !important;
+  height: 12px !important;
+  top: 2px !important;
+  left: 2px !important;
+  border-radius: 9999px !important;
+  corner-shape: superellipse(1.08) !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+  transition: left 160ms cubic-bezier(0.25, 0.1, 0.25, 1), width 120ms ease !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):checked::after {
+  left: 14px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):active::after {
+  width: 24px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):checked:active::after {
+  left: 12px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):not(:checked) {
+  background: light-dark(#D1D1D6, #383838) !important;
+}
+
+html:focus-within body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):checked {
+  background: var(--sm-switch-on) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus :is(input[type='checkbox'][role='switch'], .geSmSwitchEntry > input[type='checkbox'], .geSmFindRow > input[type='checkbox'], input.geSmLibSwitch):checked {
+  background: light-dark(#D1D1D6, #464443) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 12. Native 14x14 Squircle Checkboxes with SF Symbols Checkmark
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus input[type="checkbox"]:not([role="switch"]):not(.geSmLibSwitch):not(.geSmSwitchEntry > *):not(.geSmFindRow > *) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  border-radius: 4px !important;
+  corner-shape: superellipse(1.5) !important;
+  background: light-dark(#FFFFFF, #363638) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.20)) !important;
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.12) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus input[type="checkbox"]:not([role="switch"]):not(.geSmLibSwitch):not(.geSmSwitchEntry > *):not(.geSmFindRow > *):checked {
+  background: var(--sm-accent) !important;
+  border-color: var(--sm-accent-hover) !important;
+  box-shadow: none !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus input[type="checkbox"]:not([role="switch"]):not(.geSmLibSwitch):not(.geSmSwitchEntry > *):not(.geSmFindRow > *):checked {
+  background: light-dark(#D1D1D6, #464443) !important;
+  border-color: light-dark(#D1D1D6, #464443) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus input[type="checkbox"]:not([role="switch"]):not(.geSmLibSwitch):not(.geSmSwitchEntry > *):not(.geSmFindRow > *):checked::before {
+  content: '\100185' !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  color: var(--sm-on-accent) !important;
+  -webkit-text-fill-color: var(--sm-on-accent) !important;
+  line-height: 1 !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus input[type="checkbox"]:not([role="switch"]):not(.geSmLibSwitch):not(.geSmSwitchEntry > *):not(.geSmFindRow > *):checked::before {
+  color: light-dark(#3A3A3C, #e5e5e5) !important;
+  -webkit-text-fill-color: light-dark(#3A3A3C, #e5e5e5) !important;
+}
+
+
+/* ----------------------------------------------------------------------------
+ * 13. Canvas Rubberband & SVG Selection Accent Overrides
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus div.mxRubberband {
+  border: 1px solid var(--sm-accent) !important;
+  background-color: var(--sm-accent-soft) !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer svg :is(rect, path, ellipse, circle)[stroke="#1f5fdb" i],
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer svg :is(rect, path, ellipse, circle)[stroke="#6a9bff" i] {
+  stroke: var(--sm-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer svg :is(rect, path, ellipse, circle)[fill="#1f5fdb" i],
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer svg :is(rect, path, ellipse, circle)[fill="#6a9bff" i] {
+  fill: var(--sm-accent) !important;
+}
+
+html:not(:focus-within) body.geEditor.geSimpleModern.geAureus .geDiagramContainer svg :is(rect, path, ellipse, circle)[stroke][stroke-dasharray] {
+  stroke: light-dark(#8e8e93, #636366) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 14. Top-Bar Document Title & Unsaved Status Slot
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmFileTitle {
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileName.geSmFileSlot {
+  width: 118px !important;
+  min-width: 84px !important;
+  max-width: 118px !important;
+  flex: 0 1 118px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileState {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileState .geStatus {
+  width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  line-height: 1.2 !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileState .geStatus > div {
+  display: inline !important;
+  white-space: normal !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileState .geStatusAction > div {
+  display: block !important;
+  white-space: normal !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTopBar .geSmFileState .geSmUnsavedSave {
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  color: var(--sm-accent) !important;
+  -webkit-text-fill-color: var(--sm-accent) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 15. SF Symbols Chevrons, Stepper Arrows, & Desktop Format Header Simplification
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :is(span.geSmIcon[style*="JNNiA5LjVsNiA2IDYtNi"], span.geSmIcon[style*="JNOS41IDZsNiA2LTYgNi"], [aria-haspopup="listbox"] > span.geSmIcon:last-child, .geSmChevron, .geSmStepUp, .geSmStepDown) {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(span.geSmIcon[style*="JNNiA5LjVsNiA2IDYtNi"], span.geSmIcon[style*="JNOS41IDZsNiA2LTYgNi"], [aria-haspopup="listbox"] > span.geSmIcon:last-child, .geSmChevron)::before {
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 0.08px !important;
+  line-height: 1 !important;
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(span.geSmIcon[style*="JNNiA5LjVsNiA2IDYtNi"], [aria-haspopup="listbox"] > span.geSmIcon:last-child)::before {
+  content: '\100188' !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(span.geSmIcon[style*="JNOS41IDZsNiA2LTYgNi"], .geSmChevron)::before {
+  content: '\10018A' !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmStepUp, .geSmStepDown)::before {
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 7.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmStepUp::before {
+  content: '\100187' !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmStepDown::before {
+  content: '\100188' !important;
+}
+
+@media (min-width: 768px) {
+  html body.geEditor.geSimpleModern.geAureus .geSmFormat button.geSmTitle.geSmHostSwitcher {
+    pointer-events: none !important;
+    cursor: default !important;
+    background: transparent !important;
+    padding-left: 8px !important;
+    padding-right: 0 !important;
+  }
+
+  html body.geEditor.geSimpleModern.geAureus .geSmFormat button.geSmTitle.geSmHostSwitcher > span.geSmIcon {
+    display: none !important;
+  }
+
+  html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(tr[data-sm-toggle] ~ tr[data-sm-toggle] ~ tr[data-sm-toggle] ~ tr[data-sm-toggle]) tr[data-sm-toggle] ~ tr[data-sm-toggle] ~ tr[data-sm-toggle]:not(tr[data-sm-toggle] ~ tr[data-sm-toggle] ~ tr[data-sm-toggle] ~ tr[data-sm-toggle]) {
+    display: none !important;
+  }
+}
+
+
+/* ----------------------------------------------------------------------------
+ * 16. Native macOS Pop-Up <select> Controls with SF Up/Down Chevrons
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :is(.geFormatContainer, .geSmFormat, .geDialog) select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 22px !important;
+  background-repeat: no-repeat !important;
+  background-position: right 7px center !important;
+  background-size: 11px 14px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='11' height='14' viewBox='0 0 11 14'%3E%3Ctext x='5.5' y='10.5' text-anchor='middle' font-family='SF Pro Text, SF Pro, -apple-system, sans-serif' font-size='9.5' font-weight='600' fill='%238e8e93'%3E%26%23x10018F%3B%3C/text%3E%3C/svg%3E") !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geFormatContainer, .geSmFormat, .geDialog) textarea {
+  border-radius: 5px !important;
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSidebarContainer, .geFormatContainer, .geSmFormat, .geSmHeader, .geSmMoreHeader, .geSmShapesHeader, .geSmLibs) button.geSmIconBtn:is(.geSmBack, .geSmShapesBack, .geSmClose, .geSmShapesClose, .geSmPaletteAction, .geSmLibsNewFile) {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 17. Shape Libraries Drawer Padding & Footer Action Layout
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs {
+  padding-left: 15px !important;
+  padding-right: 15px !important;
+  scrollbar-width: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSidebarFooter {
+  padding-left: 15px !important;
+  padding-right: 7px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibsOpenFile {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  position: relative !important;
+  padding-right: 26px !important;
+  border-radius: 11px !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibsOpenFile::after {
+  content: '\100187' !important;
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 0.08px !important;
+  line-height: 1 !important;
+  color: var(--sm-text-2) !important;
+  pointer-events: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 18. Collapsible Section Disclosure Triangles (SF Right Chevron + 90deg Rotation)
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle {
+  padding-right: 18px !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded)) {
+  position: relative !important;
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  padding-right: 18px !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSidebarContainer a.geTitle, .geSmFormat .geCollapsibleTitle, .geSmLibs .geCollapsibleTitle)::after {
+  display: none !important;
+  content: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle > span[title] {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  left: auto !important;
+  right: 0px !important;
+  width: auto !important;
+  text-indent: 0 !important;
+  z-index: 2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle > span[title]::before,
+html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded), .geCollapsibleTitle:hover)::before {
+  content: '\10018A' !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 0.08px !important;
+  line-height: 1 !important;
+  color: var(--sm-text-3) !important;
+  -webkit-text-fill-color: var(--sm-text-3) !important;
+  border: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: transform 0.14s ease;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded))::before {
+  position: absolute !important;
+  left: auto !important;
+  right: 0px !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+  width: auto !important;
+  height: auto !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle:has([aria-expanded="true"]) > span[title]::before {
+  transform: rotate(90deg);
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) .geCollapsibleTitle:is(.geExpanded, [aria-expanded="true"])::before {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+/* ----------------------------------------------------------------------------
+ * 19. Bottom Page Tab Bar & Active Page Chevron
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geTabContainer {
+  padding: 3px !important;
+  gap: 2px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer:not(:has(.gePageTab:nth-child(2))) .geSmPagesTab {
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTabScroller {
+  margin: 0 2px 0 0 !important;
+  padding-left: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer:not(:has(.gePageTab:nth-child(2))) .geTabScroller {
+  margin: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.geControlTab,
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.geControlTab * {
+  cursor: default !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.geControlTab {
+  padding-inline: 0 !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.geControlTab:hover {
+  background: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.geControlTab :is(.geButton, a, img) {
+  background-color: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.gePageTab > .geButton {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  width: 12px !important;
+  height: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab.gePageTab > .geButton::before {
+  content: '\100188' !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 0.08px !important;
+  line-height: 1 !important;
+  color: var(--sm-text-2) !important;
+  -webkit-text-fill-color: var(--sm-text-2) !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geTabContainer .geTab:is(.geActivePage, :hover) > .geButton::before {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 20. Layers Panel Rows & Buttons
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmLayers .geSmLayerRow:not(.geSmLayerCurrent):hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmLayers .geSmLayerRow.geSmLayerCurrent:hover {
+  background-color: color-mix(in srgb, var(--sm-accent) 23%, transparent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmLayers :is(button.geSmLayerName, button.geSmRowBtn):hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmLayers :is(button.geSmLayerName, button.geSmRowBtn):active {
+  background-color: light-dark(rgba(0, 0, 0, 0.10), rgba(255, 255, 255, 0.13)) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 21. Tags Panel Pills & Action Buttons
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmTags .geSmTagList {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagRow, .geSmTagChip) {
+  border-radius: 9999px !important;
+  corner-shape: superellipse(1.08) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags .geSmTagRow:not(.geSmTagSelected) {
+  background-color: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags .geSmTagRow:not(.geSmTagSelected):hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.065), rgba(255, 255, 255, 0.085)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags .geSmTagRow.geSmTagSelected:hover {
+  background-color: color-mix(in srgb, var(--sm-accent) 23%, transparent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagText, .geSmTagRow input[type="text"]) {
+  border-radius: var(--sm-r-s) !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagEye, .geSmTagMore, .geSmTagChipRemove) {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagEye, .geSmTagMore):hover {
+  background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagEye, .geSmTagMore):active {
+  background-color: light-dark(rgba(0, 0, 0, 0.10), rgba(255, 255, 255, 0.13)) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 22. Suppress Native Scrollbars Where Custom Overlay Tracks Render
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar,
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 23. CSS Scroll-Timeline Overlay Scrollbars for Side Panels
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus {
+  timeline-scope: --aureus-left-sb, --aureus-right-sb !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geFormatContainer) > div:first-child {
+  scroll-timeline: --aureus-left-sb y !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geFormatContainer {
+  scroll-timeline: --aureus-right-sb y !important;
+}
+
+@keyframes aureusPanelSbTravel {
+  from { transform: translate3d(0, 0px, 0); }
+  to   { transform: translate3d(0, var(--aureus-sb-travel, 0px), 0); }
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbCover {
+  position: fixed !important;
+  z-index: 5 !important;
+  width: 14px !important;
+  background: var(--sm-surface) !important;
+  pointer-events: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus.geAureusTahoe .geSmPanelSbCover {
+  background: var(--sm-raised) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbTrack {
+  position: fixed !important;
+  z-index: 6 !important;
+  width: 6px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbThumb {
+  width: 100% !important;
+  min-height: 28px !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.24), rgba(255, 255, 255, 0.26)) !important;
+  transition: background-color 140ms ease !important;
+  will-change: transform !important;
+  animation-name: aureusPanelSbTravel !important;
+  animation-timing-function: linear !important;
+  animation-fill-mode: both !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbTrack:hover .geSmPanelSbThumb {
+  background-color: light-dark(rgba(0, 0, 0, 0.36), rgba(255, 255, 255, 0.38)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbLeft .geSmPanelSbThumb {
+  animation-timeline: --aureus-left-sb !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbRight .geSmPanelSbThumb {
+  animation-timeline: --aureus-right-sb !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 24. Custom Floating Overlay Tracks for Diagram Canvas & WebKit Scrollbars
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack {
+  position: fixed !important;
+  z-index: 5 !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  background-color: transparent !important;
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  transition: opacity 300ms ease, background-color 140ms ease, padding 130ms ease !important;
+  box-sizing: border-box !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack.geSmSbVisible,
+html.geSmMouseScroll body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack,
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack:hover {
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbV {
+  width: 11px !important;
+  padding: 0 2.5px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbH {
+  height: 11px !important;
+  padding: 2.5px 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbV.geSmWellLatched,
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbV:hover {
+  width: 11px !important;
+  padding: 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbH.geSmWellLatched,
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbH:hover {
+  height: 11px !important;
+  padding: 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbThumb {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.50), rgba(255, 255, 255, 0.50)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack:is(.geSmWellLatched, :hover) .geSmCanvasSbThumb {
+  background-color: light-dark(rgba(0, 0, 0, 0.4624), rgba(255, 255, 255, 0.4565)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbV .geSmCanvasSbThumb {
+  width: 100% !important;
+  min-height: 36px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmCanvasSbH .geSmCanvasSbThumb {
+  height: 100% !important;
+  min-width: 36px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar {
+  width: 14px !important;
+  height: 14.5px !important;
+  background: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-track {
+  background: transparent !important;
+  border-radius: 9999px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-track:vertical {
+  margin: 2.5px 3px 2.5px 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-track:horizontal {
+  margin: 0 3px 3.5px 3px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmWellHoverV::-webkit-scrollbar-track:vertical,
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-track:vertical:hover {
+  margin: 2.5px 3px 2.5px 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmWellHoverH::-webkit-scrollbar-track:horizontal,
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-track:horizontal:hover {
+  margin: 0 3px 3.5px 3px !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb:vertical {
+  min-height: 36px !important;
+  border-width: 2.5px 5.5px 2.5px 2.5px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 36px !important;
+  border-width: 2.5px 3px 6px 3px !important;
+}
+
+html.geSmMouseScroll body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb,
+html body.geEditor.geSimpleModern.geAureus .geSmScrollingV::-webkit-scrollbar-thumb:vertical,
+html body.geEditor.geSimpleModern.geAureus .geSmScrollingH::-webkit-scrollbar-thumb:horizontal,
+html body.geEditor.geSimpleModern.geAureus :hover::-webkit-scrollbar-thumb {
+  background-color: light-dark(rgba(0, 0, 0, 0.50), rgba(255, 255, 255, 0.50)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmWellHoverV::-webkit-scrollbar-thumb:vertical,
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb:vertical:hover {
+  border-width: 2.5px 3px 2.5px 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.4624), rgba(255, 255, 255, 0.4565)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmWellHoverH::-webkit-scrollbar-thumb:horizontal,
+html body.geEditor.geSimpleModern.geAureus ::-webkit-scrollbar-thumb:horizontal:hover {
+  border-width: 0 3px 3.5px 3px !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.4624), rgba(255, 255, 255, 0.4565)) !important;
+}
+
+/* Popup menu WebKit scrollbars: always thin, no well, no hover expansion */
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu::-webkit-scrollbar {
+  width: 11px !important;
+  background: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu::-webkit-scrollbar-track:vertical,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmWellHoverV::-webkit-scrollbar-track:vertical,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu::-webkit-scrollbar-track:vertical:hover {
+  margin: 6px 3px 6px 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu::-webkit-scrollbar-thumb:vertical,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmWellHoverV::-webkit-scrollbar-thumb:vertical,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu::-webkit-scrollbar-thumb:vertical:hover {
+  min-height: 28px !important;
+  border-width: 6px 4.5px 6px 1.5px !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.24), rgba(255, 255, 255, 0.26)) !important;
+}
+
+/* Canvas-only Always-Visible Scrollbar Expansion (AppleShowScrollBars = Always) */
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geSmCanvasSbTrack {
+  opacity: 1 !important;
+}
+
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geSmCanvasSbV {
+  width: 11px !important;
+  padding: 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+}
+
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geSmCanvasSbH {
+  height: 11px !important;
+  padding: 0 !important;
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+}
+
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar-track:vertical,
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar-track:horizontal {
+  background-color: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 25. Floating Controls, Popovers, Toasts, & Liquid Glass Rim Elevations
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :is(.geTabContainer, .geSmZoomBar, .geSmFloatBar:not(.geSmShapesHandle), .geSmToolPill[style*="position"]) {
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.20), rgba(0, 0, 0, 0.82)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 6px 18px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.42)) !important;
+}
+
+/* Always-visible scrollbar mode: clear persistent canvas wells (20 Retina px = 10px) */
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geTabContainer {
+  translate: 0 -10px !important;
+}
+
+html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geSmZoomBar {
+  translate: -10px -10px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geSmPopover, .geShapePicker, .geSmToolbarPanel, .geSmNextStep, .geSmInlineList, .geSmTagSuggest, .geCommentMentionMenu, .geSmPastePopover, .geSmMarkupPopover, .geSmChatPopover, .geSmOptionInfoTip, .geSmPageOverview, .geSmStyleSearchList, .geSmToast, .geStatusAlert, .geHint, .geSmInlineToolbar, .geOmnibox.geSmOmnibox, .geOmnibox.geOmniboxAnchored) {
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.85)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmToast {
+  background-color: light-dark(rgba(246, 246, 246, 0.72), rgba(28, 28, 30, 0.72)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmToast button {
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmToast button:not(.geSmClose) {
+  color: var(--sm-accent) !important;
+  font-weight: 600 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geDialog, .geWindow, .geSmRulesWindow, .geSmDialog:not(.geSmPanelContent)) {
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.88)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 22px 54px light-dark(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.65)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(.geFormatContainer, .geSidebarContainer) .geSmPanelContent.geSmDialog {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+
+/* ----------------------------------------------------------------------------
+ * 26. Native macOS NSMenu Geometry, Theme Switcher Pill, & Row Layout
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu {
+  display: block !important;
+  padding: 4px 0 !important;
+  border-radius: 15px !important;
+  corner-shape: superellipse(1.5) !important;
+  overflow: visible !important;
+  scale: 1 !important;
+  --sm-exit: 180ms !important;
+  --sm-ease: cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.85)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:not(.geSmExit) {
+  animation: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: calc(100% + 2.25px) !important;
+  margin-left: -1.25px !important;
+  margin-right: -1px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(.geInsertTablePicker) {
+  width: auto !important;
+  margin: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover) {
+  background: transparent !important;
+}
+
+html body.geEditor.geSimpleModern .geAureusThemeGroup {
+  transform: translateY(-2px) !important;
+}
+
+html body.geEditor.geSimpleModern :is(.geAureusThemeLabel, .geAureusThemePill) {
+  text-transform: capitalize !important;
+  letter-spacing: normal !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 27. Menu Item Heights, Checkmarks, Capsule Hover Selection, & Submenu Arrows
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):not(:has(.geSmMenuHint, .geInsertTablePicker, img.geStyleMenuItem)),
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):not(:has(.geSmMenuHint, .geInsertTablePicker, img.geStyleMenuItem)) > td {
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  line-height: 24px !important;
+  font-size: 13.16px !important;
+  font-weight: 400 !important;
+  padding-block: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):has(.geSmMenuHint),
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):has(.geSmMenuHint) > td {
+  height: auto !important;
+  max-height: none !important;
+  line-height: 1.3 !important;
+  font-size: 13.16px !important;
+  font-weight: 400 !important;
+  padding-block: 5px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) > td:first-child {
+  width: 0px !important;
+  min-width: 0px !important;
+  max-width: 0px !important;
+  padding: 0 !important;
+  position: relative !important;
+  z-index: 4 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geAureusThemeDropdown td.mxPopupMenuIcon > svg,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr[aria-checked="true"] > td:nth-child(2) > div[style*="background-image"] {
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr[aria-checked="true"] > td:first-child::before {
+  content: '\100185' !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  position: absolute !important;
+  left: 11px !important;
+  top: 0 !important;
+  line-height: 24px !important;
+  color: light-dark(#1D1D1F, #ECECEC) !important;
+  -webkit-text-fill-color: light-dark(#1D1D1F, #ECECEC) !important;
+  pointer-events: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover[aria-checked="true"] > td:first-child::before {
+  color: var(--sm-on-accent) !important;
+  -webkit-text-fill-color: var(--sm-on-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover, [aria-checked='true']):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) > td:nth-child(2) {
+  position: relative !important;
+  z-index: 1 !important;
+  padding: 0 24px 0 25.5px !important;
+  border-left: 5.25px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 15.25px 0 0 15.25px / 10px 0 0 10px !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):has(.geSmMenuHint) > td:nth-child(2) {
+  padding-block: 5px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover, [aria-checked='true']):not(:has(.geInsertTablePicker, img.geStyleMenuItem)):has(.geSmIcon) > td:nth-child(2) {
+  padding-left: 49px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) > td:last-child {
+  position: relative !important;
+  z-index: 1 !important;
+  min-width: 28px !important;
+  padding: 0 15.5px 0 0 !important;
+  border-right: 5px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 0 15px 15px 0 / 0 10px 10px 0 !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover) .geSmIcon {
+  --sm-icon: 15px !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin-top: -7.5px !important;
+  left: 29px !important;
+  z-index: 5 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):has(.geSmMenuHint) .geSmIcon {
+  top: 13px !important;
+  margin-top: -7.5px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:not(:has(tr[aria-checked='true'])):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover) > td:nth-child(2) {
+  padding-left: 13px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:not(:has(tr[aria-checked='true'])):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover):has(.geSmIcon) > td:nth-child(2) {
+  padding-left: 37px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:not(:has(tr[aria-checked='true'])):not(:has(.geInsertTablePicker, img.geStyleMenuItem)) tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover) .geSmIcon {
+  left: 17px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu hr {
+  margin: 3px 16px 3px 30.25px !important;
+  width: auto !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:not(:has(tr[aria-checked='true'])) hr {
+  margin-left: 16.25px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr[aria-haspopup] > td:last-child::after {
+  content: '\10018A' !important;
+  font-family: "SF Pro Text", "SF Pro", -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 0.08px !important;
+  line-height: 24px !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  color: light-dark(#1D1D1F, #dddddd) !important;
+  -webkit-text-fill-color: light-dark(#1D1D1F, #dddddd) !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr[data-sm-toggle] > td:last-child::after {
+  display: none !important;
+}
+/* ----------------------------------------------------------------------------
+ * 28. Style/End-Cap Icon Menus, Text Contrast, Subdued Parent Menus, & Table Picker
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(img.geStyleMenuItem) {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 5px 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(img.geStyleMenuItem) {
+  width: auto !important;
+  margin: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(img.geStyleMenuItem) tr:is(.mxPopupMenuItem, .mxPopupMenuItemHover) > td.mxPopupMenuIcon {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 26px !important;
+  padding: 2px 6px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  border-left: 5px solid transparent !important;
+  border-right: 5px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 15px / 10px !important;
+  corner-shape: superellipse(1.5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(img.geStyleMenuItem) tr:is(.mxPopupMenuItemHover, :hover) > td.mxPopupMenuIcon {
+  background-color: var(--sm-solid-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu:has(img.geStyleMenuItem) tr:is(.mxPopupMenuItemHover, :hover) > td.mxPopupMenuIcon img.geStyleMenuItem {
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:not(:last-child) :is(span, div, a, label) {
+  color: light-dark(#1D1D1F, #ECECEC) !important;
+  -webkit-text-fill-color: light-dark(#1D1D1F, #ECECEC) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td.mxPopupMenuIcon {
+  color: light-dark(#636366, #A0A0A5) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:last-child:not(:empty),
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItem > td:last-child:not(:empty) * {
+  color: light-dark(rgba(29, 29, 31, 0.42), rgba(236, 236, 236, 0.38)) !important;
+  -webkit-text-fill-color: light-dark(rgba(29, 29, 31, 0.42), rgba(236, 236, 236, 0.38)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:nth-child(2),
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child {
+  background-color: var(--sm-solid-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label) {
+  color: var(--sm-on-accent) !important;
+  -webkit-text-fill-color: var(--sm-on-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child:not(:empty),
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child:not(:empty) * {
+  color: color-mix(in srgb, var(--sm-on-accent) 85%, transparent) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sm-on-accent) 85%, transparent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover .geSmIcon,
+html body.geEditor.geSimpleModern.geAureus .geSmMenu table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child::after {
+  color: var(--sm-on-accent) !important;
+  -webkit-text-fill-color: var(--sm-on-accent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td:nth-child(2),
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td:last-child,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td:nth-child(2),
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child {
+  background-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td :is(span, div, a, label),
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td :is(span, div, a, label) {
+  color: light-dark(#1D1D1F, #ECECEC) !important;
+  -webkit-text-fill-color: light-dark(#1D1D1F, #ECECEC) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(~ div.mxPopupMenu.geSmMenu:not(.geSmExit):not([style*="display: none"])) table.mxPopupMenu tr.mxPopupMenuItemHover:not(:hover) > td:last-child::after,
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu.geSmSubduedExit table.mxPopupMenu tr.mxPopupMenuItemHover > td:last-child::after {
+  color: light-dark(#1D1D1F, #dddddd) !important;
+  -webkit-text-fill-color: light-dark(#1D1D1F, #dddddd) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(.geInsertTablePicker) {
+  padding: 6px 12px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(.geInsertTablePicker) input[type="checkbox"] {
+  margin: 0 6px 0 0 !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(.geInsertTablePicker) label[for] {
+  padding-left: 6px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus div.mxPopupMenu.geSmMenu:has(.geInsertTablePicker) :is(label, div, td):has(> input[type="checkbox"]) {
+  display: flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker {
+  padding: 4px 4px 2px !important;
+  box-sizing: border-box !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker table {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  width: auto !important;
+  margin: 4px auto 4px !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker td {
+  width: 13px !important;
+  min-width: 13px !important;
+  max-width: 13px !important;
+  height: 13px !important;
+  min-height: 13px !important;
+  max-height: 13px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+  corner-shape: round !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18)) !important;
+  background-color: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker td:is(.geActive, [style*="background-color"]:not([style*="transparent"]):not([style*="rgba(0, 0, 0, 0)"])) {
+  background-color: color-mix(in srgb, var(--sm-accent) 30%, transparent) !important;
+  border-color: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.22)) !important;
+}
