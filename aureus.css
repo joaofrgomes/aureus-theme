@@ -374,6 +374,29 @@ html body.geEditor.geSimpleModern.geAureus :is(button.geBtn, button.geSmSettings
   border-radius: 10px !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geFormatContainer) :is(.geSmSearchField, .geSmFindField):focus-within {
+  overflow: visible !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus #geOmniSearch,
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen :is(.geSmSearchField, .geSmFindField) {
+  margin-top: 3px !important;
+  width: calc(100% - 2px) !important;
+  max-width: calc(100% - 2px) !important;
+  box-sizing: border-box !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus #geOmniSearch:focus {
+  outline: none !important;
+  border-color: var(--sm-accent-base, #ef8f23) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sm-accent-base, #ef8f23) 38%, transparent) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geFormatContainer) .geSmLibs {
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+}
+
 /* ----------------------------------------------------------------------------
  * 9. Primary Action Buttons & Unfocused Toolbar Dimming
  * ---------------------------------------------------------------------------- */
@@ -700,15 +723,34 @@ html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geS
   padding-left: 15px !important;
   padding-right: 15px !important;
   scrollbar-width: none !important;
+  scroll-timeline: --aureus-libs-sb y !important;
 }
 
-html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar {
-  width: 0px !important;
-  height: 0px !important;
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar,
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar-track,
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar-thumb,
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar-corner {
+  width: 0 !important;
+  height: 0 !important;
   display: none !important;
+  background: transparent !important;
 }
 
-html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSidebarFooter {
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer {
+  scrollbar-width: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar,
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar-track,
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar-thumb,
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar-corner {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarFooter {
   padding-left: 15px !important;
   padding-right: 7px !important;
   display: flex !important;
@@ -953,10 +995,9 @@ html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagE
   background-color: light-dark(rgba(0, 0, 0, 0.10), rgba(255, 255, 255, 0.13)) !important;
 }
 
-/* ----------------------------------------------------------------------------
+//* ----------------------------------------------------------------------------
  * 22. Suppress Native Scrollbars Where Custom Overlay Tracks Render
  * ---------------------------------------------------------------------------- */
-html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geSmLibs::-webkit-scrollbar,
 html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar {
   width: 0px !important;
   height: 0px !important;

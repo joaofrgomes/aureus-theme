@@ -317,6 +317,8 @@
   // --------------------------------------------------------------------------
   const ensurePanelOverlays = () => {
     if (panelOverlays.length || !document.body) return;
+    document.querySelectorAll('.geSmPanelSbLibsCover, .geSmPanelSbTrack.geSmPanelSbLibs').forEach((el) => el.remove());
+
     panelResizeObs = new ResizeObserver(() => {
       if (isAureusActive()) syncPanelOverlays();
     });
@@ -325,7 +327,11 @@
       {
         key: 'left',
         sideCls: 'geSmPanelSbLeft',
-        getScroller: () => document.querySelector('.geSidebarContainer:not(.geFormatContainer) > div:first-child'),
+        getScroller: () => {
+          const libsOpen = document.querySelector('.geSidebarContainer.geSmLibsOpen .geSmLibs');
+          if (libsOpen) return libsOpen;
+          return document.querySelector('.geSidebarContainer:not(.geFormatContainer) > div:first-child');
+        },
         getHost: () => document.querySelector('.geSidebarContainer:not(.geFormatContainer)')
       },
       {
@@ -346,6 +352,7 @@
       track.appendChild(thumb);
       document.body.appendChild(cover);
       document.body.appendChild(track);
+
       const item = {
         ...spec,
         cover,
@@ -355,8 +362,35 @@
         hostBound: null,
         scObserved: null,
         childObserved: null,
+        observedSet: null,
+        activeScroller: null,
+        scrollBound: null,
+        scrollHandler: null,
+        rafId: 0,
+        isLibs: false,
         metrics: null
       };
+
+      const syncThumbTransform = () => {
+        item.rafId = 0;
+        const sc = item.activeScroller;
+        if (!sc || !item.metrics) return;
+        const { maxScroll, maxThumbTravel } = item.metrics;
+        if (!item.isLibs) {
+          item.thumb.style.transform = '';
+          return;
+        }
+        const ratio = Math.max(0, Math.min(1, sc.scrollTop / maxScroll));
+        item.thumb.style.transform = `translateY(${(ratio * maxThumbTravel).toFixed(2)}px)`;
+      };
+
+      const scheduleThumbSync = () => {
+        if (!item.rafId) {
+          item.rafId = requestAnimationFrame(syncThumbTransform);
+        }
+      };
+
+      item.scheduleThumbSync = scheduleThumbSync;
 
       const showTrack = () => {
         if (!isAureusActive()) return;
@@ -396,6 +430,7 @@
         const tr = track.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientY - tr.top) / Math.max(1, tr.height)));
         sc.scrollTop = ratio * (sc.scrollHeight - sc.clientHeight);
+        scheduleThumbSync();
       });
 
       item.showTrack = showTrack;
@@ -408,6 +443,7 @@
       if (!sc || !draggingPanel.metrics) return;
       const { maxThumbTravel, maxScroll } = draggingPanel.metrics;
       sc.scrollTop = dragStartScroll + ((e.clientY - dragStartPos) / Math.max(1, maxThumbTravel)) * maxScroll;
+      draggingPanel.scheduleThumbSync?.();
       draggingPanel.showTrack();
     }, true);
 
@@ -425,6 +461,8 @@
       panelOverlays.forEach((p) => {
         p.track.style.display = 'none';
         p.cover.style.display = 'none';
+        p.track.classList.remove('geSmLibsOverlay');
+        p.thumb.style.transform = '';
       });
       return;
     }
@@ -437,7 +475,26 @@
       if (!sc || !host || modalOpen) {
         item.track.style.display = 'none';
         item.cover.style.display = 'none';
+        item.track.classList.remove('geSmLibsOverlay');
+        item.thumb.style.transform = '';
+        item.activeScroller = null;
         return;
+      }
+
+      const isLibs = item.key === 'left' && sc.classList.contains('geSmLibs');
+      item.isLibs = isLibs;
+      item.track.classList.toggle('geSmLibsOverlay', isLibs);
+
+      if (item.scrollBound !== sc) {
+        if (item.scrollBound && item.scrollHandler) {
+          item.scrollBound.removeEventListener('scroll', item.scrollHandler);
+        }
+        item.scrollBound = sc;
+        item.scrollHandler = () => {
+          item.scheduleThumbSync?.();
+          item.showTrack();
+        };
+        sc.addEventListener('scroll', item.scrollHandler, { passive: true });
       }
 
       if (item.hostBound !== host) {
@@ -447,6 +504,7 @@
       }
       if (item.scObserved !== sc) {
         item.scObserved = sc;
+        item.observedSet = new WeakSet();
         panelResizeObs.observe(sc);
       }
       Array.from(sc.children).forEach((child) => {
@@ -464,6 +522,8 @@
         item.metrics = null;
         item.track.style.display = 'none';
         item.cover.style.display = 'none';
+        item.thumb.style.transform = '';
+        item.activeScroller = null;
         return;
       }
 
@@ -486,7 +546,10 @@
 
       item.thumb.style.height = `${thumbH.toFixed(2)}px`;
       item.track.style.setProperty('--aureus-sb-travel', `${maxThumbTravel.toFixed(2)}px`);
+
+      item.activeScroller = sc;
       item.metrics = { maxScroll, maxThumbTravel };
+      item.scheduleThumbSync?.();
     });
   };
 
