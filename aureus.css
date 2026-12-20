@@ -1109,6 +1109,11 @@ html body.geEditor.geSimpleModern.geAureus .geSmPanelSbRight .geSmPanelSbThumb {
   animation-timeline: --aureus-right-sb !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geSmPanelSbTrack.geSmLibsOverlay .geSmPanelSbThumb {
+  animation: none !important;
+  animation-timeline: none !important;
+}
+
 /* ----------------------------------------------------------------------------
  * 24. Custom Floating Overlay Tracks for Diagram Canvas & WebKit Scrollbars
  * ---------------------------------------------------------------------------- */
