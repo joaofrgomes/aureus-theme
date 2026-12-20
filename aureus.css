@@ -397,6 +397,40 @@ html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geFormatCont
   overflow-y: auto !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geSmPageOverview .geSmSeg.geSmPageOverviewViews {
+  height: 36px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  border-radius: 9999px !important;
+  corner-shape: superellipse(1.08) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPageOverview .geSmSeg.geSmPageOverviewViews > button {
+  height: 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  flex: 0 0 32px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPageOverview :is(.geSmPageOverviewMore, .geSmPageOverviewClose) {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 9999px !important;
+  corner-shape: round !important;
+}
+
 /* ----------------------------------------------------------------------------
  * 9. Primary Action Buttons & Unfocused Toolbar Dimming
  * ---------------------------------------------------------------------------- */
@@ -995,7 +1029,7 @@ html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagE
   background-color: light-dark(rgba(0, 0, 0, 0.10), rgba(255, 255, 255, 0.13)) !important;
 }
 
-//* ----------------------------------------------------------------------------
+/* ----------------------------------------------------------------------------
  * 22. Suppress Native Scrollbars Where Custom Overlay Tracks Render
  * ---------------------------------------------------------------------------- */
 html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar {
