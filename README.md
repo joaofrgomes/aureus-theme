@@ -98,7 +98,7 @@ Under the hood, Aureus includes a theme-injection engine built on top of draw.io
 
 ## Status & Maintenance
 
-`v1.1 (13)` is published as an experimental snapshot – an exercise in art direction, typography and UX research, and AI-assisted prototyping. It is not supported for production use or upstream bug reports, and no ongoing maintenance schedule is promised. Forks, experiments, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
+`v1.1 (14)` is published as an experimental snapshot – an exercise in art direction, typography and UX research, and AI-assisted prototyping. It is not supported for production use or upstream bug reports, and no ongoing maintenance schedule is promised. Forks, experiments, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
 
 ---
 

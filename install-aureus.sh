@@ -130,7 +130,7 @@ PY
 print_patcher_header() {
   {
     echo ""
-    echo "============== Aureus theme patcher v1.1 (13) for draw.io desktop =============="
+    echo "============== Aureus theme patcher v1.1 (14) for draw.io desktop =============="
     echo ""
   } >&2
 }
