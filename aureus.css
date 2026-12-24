@@ -824,6 +824,10 @@ html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle {
   opacity: 1 !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geSmLibsOpen) a.geTitle {
+  overflow: visible !important;
+}
+
 html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded)) {
   position: relative !important;
   background: transparent !important;
@@ -856,6 +860,14 @@ html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle > span[
   justify-content: flex-end !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geSmLibsOpen) a.geTitle > span[title] {
+  transform: translateX(1px) !important;
+  filter: invert(1) !important;
+  z-index: 6 !important;
+  min-width: 12px !important;
+  overflow: visible !important;
+}
+
 html body.geEditor.geSimpleModern.geAureus .geSidebarContainer a.geTitle > span[title]::before,
 html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded), .geCollapsibleTitle:hover)::before {
   content: '\10018A' !important;
@@ -874,6 +886,12 @@ html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCo
   visibility: visible !important;
   opacity: 1 !important;
   transition: transform 0.14s ease;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSidebarContainer:not(.geSmLibsOpen) a.geTitle > span[title]::before {
+  display: inline-block !important;
+  padding-inline: 1px !important;
+  -webkit-text-stroke: 0 !important;
 }
 
 html body.geEditor.geSimpleModern.geAureus :is(.geSmFormat, .geSmLibs) :is(.geCollapsibleTitle, .geCollapsibleTitle:not(.geExpanded))::before {
