@@ -1,2 +1,20 @@
+# ==============================================================================
+# Aureus Developer Local State & Backups (do not commit)
+# ==============================================================================
+_developer/_dev-support/
+_developer/.aureus-dev.conf
+_developer/.aureus-dev.conf.broken.*
+_developer/.aureus-dev.conf.*.salvage.txt
+_developer/.aureus-dev.conf.*.tmp
+_developer/.aureus-dev-*.zip
+_developer/*.tmp
+
+# Consumer / release backup archives (safety net if saved inside repo)
+draw.io-*_(Apple-signed)_backup-*.zip
+
+# macOS & editor clutter
 .DS_Store
+*.swp
+*.swo
+*~
 *.bak
