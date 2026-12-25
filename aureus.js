@@ -54,6 +54,7 @@
       if (p.track.style.display !== 'none') p.track.style.display = 'none';
       if (p.cover.style.display !== 'none') p.cover.style.display = 'none';
     });
+    teardownDialogOverlays();
   };
 
   // Optional override via draw.io's JSON Configuration ("aureusEra": "tahoe" | "goldengate")
@@ -1272,6 +1273,7 @@
           !n.classList?.contains('geSmCanvasSbTrack') &&
           !n.classList?.contains('geSmPanelSbTrack') &&
           !n.classList?.contains('geSmPanelSbCover') &&
+          !n.classList?.contains('geSmDiagSb') &&
           !n.classList?.contains('geAureusThemeDropdown') &&
           !n.classList?.contains('geAureusWelcomeToast')
       )
@@ -1313,16 +1315,27 @@
         menuRafPending = false;
         decorateFusionThemeHead();
         syncAboutDialogThemeLabel();
-        if (!isAureusActive()) return;
+        if (!isAureusActive()) {
+          teardownDialogOverlays();
+          document.querySelectorAll('.geSmUnsavedState[data-aureus-orig-text]').forEach((el) => {
+            el.textContent = el.dataset.aureusOrigText;
+            delete el.dataset.aureusOrigText;
+          });
+          return;
+        }
         const menus = [...document.querySelectorAll('div.mxPopupMenu.geSmMenu:not(.geSmExit):not(.geAureusThemeDropdown)')];
         for (let i = 1; i < menus.length; i++) {
           const dir = menus[i].offsetLeft < menus[i - 1].offsetLeft ? 8.5 : -8.5;
           menus[i].style.transform = `translateX(${dir}px)`;
         }
         document.querySelectorAll('.geSmUnsavedState').forEach((el) => {
-          if (/\s*·\s*$/.test(el.textContent)) el.textContent = el.textContent.replace(/\s*·\s*$/, '');
+          if (/\s*·\s*$/.test(el.textContent)) {
+            if (!el.dataset.aureusOrigText) el.dataset.aureusOrigText = el.textContent;
+            el.textContent = el.textContent.replace(/\s*·\s*$/, '');
+          }
         });
         syncCanvasOverlays();
+        syncDialogOverlays();
       });
     }
   };
@@ -1340,6 +1353,7 @@
     if (isAureusActive()) {
       applyMacosSelectionColors();
       syncCanvasOverlays();
+      syncDialogOverlays();
     }
     maybeShowAureusWelcomeToast();
     window.addEventListener('focus', () => { if (isAureusActive()) applyMacosSelectionColors(); }, { passive: true });
@@ -1368,6 +1382,7 @@
         hookEditorUi();
         isAureusActive();
         applyMacosSelectionColors();
+        syncDialogOverlays();
       });
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   };
@@ -1679,4 +1694,330 @@
 
   if (document.body) start();
   else window.addEventListener('DOMContentLoaded', start);
+
+  // --------------------------------------------------------------------------
+  // 14. Settings Dialog (.geSmDialog) Disclosure Chevrons & Overlay Scrollbar
+  // --------------------------------------------------------------------------
+  let dialogSyncState = null;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CLOSE_STYLE_ID = 'geAureusCloseStyle';
+
+  const ensureAureusCloseStyle = () => {
+    if (document.getElementById(CLOSE_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = CLOSE_STYLE_ID;
+    style.textContent = `
+      body.geAureus :is(
+        .geDialogClose,
+        .geSmClose,
+        .geSmDialogClose,
+        .geSmPanelClose,
+        button[aria-label="Close" i],
+        button[aria-label="Fechar" i],
+        [role="button"][aria-label="Close" i],
+        [role="button"][aria-label="Fechar" i]
+      ) {
+        border-radius: 9999px !important;
+        box-sizing: border-box;
+      }
+      body.geAureus :is(
+        .geDialogClose,
+        .geSmClose,
+        .geSmDialogClose,
+        .geSmPanelClose,
+        button[aria-label="Close" i],
+        button[aria-label="Fechar" i],
+        [role="button"][aria-label="Close" i],
+        [role="button"][aria-label="Fechar" i]
+      ):hover {
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.12) !important;
+      }
+      body.geAureus :is(
+        .geDialogClose,
+        .geSmClose,
+        .geSmDialogClose,
+        .geSmPanelClose,
+        button[aria-label="Close" i],
+        button[aria-label="Fechar" i],
+        [role="button"][aria-label="Close" i],
+        [role="button"][aria-label="Fechar" i]
+      ):active,
+      body.geAureus [data-aureus-close-pressed="1"] {
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  };
+
+  const findDialogCloseButton = (dialog) => {
+    if (!dialog) return null;
+    const direct = dialog.querySelector(
+      '.geSmClose, .geDialogClose, .geSmDialogClose, [class*="CloseBtn"], [class*="close-btn"], button[aria-label*="close" i], button[aria-label*="fechar" i], [role="button"][aria-label*="close" i], [role="button"][aria-label*="fechar" i]'
+    );
+    if (direct) return direct;
+
+    const header = dialog.querySelector('.geSmDialogHead, .geDialogTitle, .geSmFormHead') || dialog.firstElementChild;
+    if (!header) return null;
+    const dr = dialog.getBoundingClientRect();
+    const candidates = [...header.querySelectorAll('button, [role="button"], span, div')].filter((el) => {
+      if (el === header || el.closest('.geSmFormBody')) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 14 || r.width > 48 || r.height < 14 || r.height > 48) return false;
+      const nearTopRight = r.top - dr.top < 72 && dr.right - r.right < 72;
+      const hasSvg = !!el.querySelector('svg');
+      const txt = (el.textContent || '').trim();
+      return nearTopRight && (hasSvg || txt === '×' || txt === '✕' || txt === 'x');
+    });
+    return candidates.at(-1) || null;
+  };
+
+  const getDialogSectionOpenState = (btn) => {
+    const head = btn.closest('.geSmSectionHead');
+    let cur = head?.nextElementSibling;
+    let sawContent = false;
+
+    while (cur && !cur.classList?.contains('geSmSectionHead')) {
+      if (cur.nodeType === 1) {
+        sawContent = true;
+        const cs = getComputedStyle(cur);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden' && cur.offsetHeight > 0) {
+          return true;
+        }
+      }
+      cur = cur.nextElementSibling;
+    }
+
+    if (sawContent) return false;
+    if (btn.hasAttribute('aria-expanded')) return btn.getAttribute('aria-expanded') === 'true';
+    return btn.classList.contains('geExpanded');
+  };
+
+  const ensureDialogChevronGlyph = (btn) => {
+    let glyph = btn.querySelector('.geSmSfGlyph');
+    if (!glyph) {
+      glyph = document.createElement('span');
+      glyph.className = 'geSmSfGlyph';
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 12 12');
+      svg.setAttribute('width', '12');
+      svg.setAttribute('height', '12');
+      svg.style.display = 'block';
+      svg.style.overflow = 'visible';
+
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', 'M2.5 4.25L6 7.75L9.5 4.25');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.6');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+
+      svg.appendChild(path);
+      glyph.appendChild(svg);
+      btn.appendChild(glyph);
+    }
+
+    btn.dataset.expanded = String(getDialogSectionOpenState(btn));
+  };
+
+  const teardownDialogOverlays = () => {
+    if (!dialogSyncState) return;
+    const {
+      body, onScroll, onClick,
+      onThumbDown, onBarDown, onWinMove, onWinUp,
+      closeBtn, onCloseDown, onCloseRelease,
+      ro, mo, bar
+    } = dialogSyncState;
+    body?.removeEventListener('scroll', onScroll);
+    body?.removeEventListener('click', onClick, true);
+    bar?.firstElementChild?.removeEventListener('pointerdown', onThumbDown);
+    bar?.removeEventListener('pointerdown', onBarDown);
+    if (onWinMove) window.removeEventListener('pointermove', onWinMove, true);
+    if (onWinUp) window.removeEventListener('pointerup', onWinUp, true);
+    if (closeBtn && onCloseDown) closeBtn.removeEventListener('pointerdown', onCloseDown, true);
+    if (onCloseRelease) {
+      window.removeEventListener('pointerup', onCloseRelease, true);
+      window.removeEventListener('pointercancel', onCloseRelease, true);
+    }
+    if (closeBtn) delete closeBtn.dataset.aureusClosePressed;
+    ro?.disconnect();
+    mo?.disconnect();
+    bar?.remove();
+    dialogSyncState = null;
+  };
+
+  const syncDialogOverlays = () => {
+    if (!isAureusActive()) {
+      teardownDialogOverlays();
+      return;
+    }
+
+    const dialog = document.querySelector('.geDialog.geSmDialog');
+    const body = dialog?.querySelector('.geSmFormBody');
+    if (!dialog || !body) {
+      teardownDialogOverlays();
+      return;
+    }
+
+    ensureAureusCloseStyle();
+
+    if (!dialogSyncState || dialogSyncState.dialog !== dialog || dialogSyncState.body !== body) {
+      teardownDialogOverlays();
+      dialog.querySelectorAll('.geSmDiagSb').forEach((n) => n.remove());
+
+      const bar = document.createElement('div');
+      bar.className = 'geSmDiagSb';
+      bar.style.cssText = `
+        position: absolute; right: 8px; width: 6px;
+        border-radius: 9999px; background: transparent;
+        pointer-events: auto; z-index: 2147483647; display: none;
+      `;
+
+      const thumb = document.createElement('div');
+      thumb.style.cssText = `
+        width: 100%; border-radius: 9999px; box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.35); cursor: grab;
+        transform: translate3d(0, 0, 0); will-change: transform;
+      `;
+      bar.appendChild(thumb);
+
+      if (getComputedStyle(dialog).position === 'static') dialog.style.position = 'relative';
+      dialog.appendChild(bar);
+
+      const syncChevrons = () => {
+        body.querySelectorAll('.geSmSectionHead .geSmSettingsToggle').forEach(ensureDialogChevronGlyph);
+      };
+
+      const syncThumb = () => {
+        const max = body.scrollHeight - body.clientHeight;
+        if (max <= 2 || body.clientHeight <= 0) {
+          bar.style.display = 'none';
+          return;
+        }
+
+        const dr = dialog.getBoundingClientRect();
+        const br = body.getBoundingClientRect();
+        const top = Math.max(8, Math.round(br.top - dr.top + 4));
+        const height = Math.max(32, Math.round(Math.min(br.height - 8, dr.height - top - 8)));
+
+        bar.style.display = 'block';
+        bar.style.top = `${top}px`;
+        bar.style.height = `${height}px`;
+
+        const thumbH = Math.max(28, Math.round((body.clientHeight / body.scrollHeight) * height));
+        const travel = Math.max(0, height - thumbH);
+        const y = Math.round((body.scrollTop / max) * travel);
+
+        thumb.style.height = `${thumbH}px`;
+        thumb.style.transform = `translate3d(0, ${y}px, 0)`;
+      };
+
+      let dragging = false;
+      let dragStartY = 0;
+      let dragStartScroll = 0;
+
+      const onThumbDown = (e) => {
+        if (e.button !== 0) return;
+        const max = body.scrollHeight - body.clientHeight;
+        if (max <= 2) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        dragStartY = e.clientY;
+        dragStartScroll = body.scrollTop;
+        thumb.style.cursor = 'grabbing';
+      };
+
+      const onBarDown = (e) => {
+        if (e.button !== 0 || e.target === thumb) return;
+        const max = body.scrollHeight - body.clientHeight;
+        if (max <= 2) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const tr = bar.getBoundingClientRect();
+        const thumbH = thumb.getBoundingClientRect().height || 28;
+        const travel = Math.max(1, tr.height - thumbH);
+        const ratio = Math.max(0, Math.min(1, (e.clientY - tr.top - thumbH / 2) / travel));
+        body.scrollTop = ratio * max;
+        syncThumb();
+      };
+
+      const onWinMove = (e) => {
+        if (!dragging) return;
+        const max = body.scrollHeight - body.clientHeight;
+        if (max <= 2) return;
+        const tr = bar.getBoundingClientRect();
+        const thumbH = thumb.getBoundingClientRect().height || 28;
+        const travel = Math.max(1, tr.height - thumbH);
+        body.scrollTop = dragStartScroll + ((e.clientY - dragStartY) / travel) * max;
+        syncThumb();
+      };
+
+      const onWinUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        thumb.style.cursor = 'grab';
+      };
+
+      const closeBtn = findDialogCloseButton(dialog);
+      const onCloseDown = (e) => {
+        if (e.button !== 0 || !closeBtn) return;
+        closeBtn.dataset.aureusClosePressed = '1';
+      };
+      const onCloseRelease = () => {
+        if (closeBtn) delete closeBtn.dataset.aureusClosePressed;
+      };
+
+      const onScroll = () => syncThumb();
+      const onClick = (e) => {
+        if (!e.target.closest('.geSmSettingsToggle')) return;
+        queueMicrotask(() => requestAnimationFrame(() => {
+          syncChevrons();
+          syncThumb();
+        }));
+      };
+
+      thumb.addEventListener('pointerdown', onThumbDown);
+      bar.addEventListener('pointerdown', onBarDown);
+      window.addEventListener('pointermove', onWinMove, true);
+      window.addEventListener('pointerup', onWinUp, true);
+      if (closeBtn) closeBtn.addEventListener('pointerdown', onCloseDown, true);
+      window.addEventListener('pointerup', onCloseRelease, true);
+      window.addEventListener('pointercancel', onCloseRelease, true);
+      body.addEventListener('scroll', onScroll, { passive: true });
+      body.addEventListener('click', onClick, true);
+
+      const ro = new ResizeObserver(() => {
+        syncChevrons();
+        syncThumb();
+      });
+      ro.observe(dialog);
+      ro.observe(body);
+
+      const mo = new MutationObserver(() => {
+        syncChevrons();
+        syncThumb();
+      });
+      mo.observe(body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'aria-expanded', 'style'],
+        childList: true
+      });
+
+      dialogSyncState = {
+        dialog, body, bar, thumb, closeBtn,
+        onScroll, onClick, onThumbDown, onBarDown, onWinMove, onWinUp,
+        onCloseDown, onCloseRelease,
+        ro, mo, syncChevrons, syncThumb
+      };
+    }
+
+    dialogSyncState.syncChevrons();
+    dialogSyncState.syncThumb();
+  };
 })();

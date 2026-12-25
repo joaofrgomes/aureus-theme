@@ -770,6 +770,21 @@ html body.geEditor.geSimpleModern.geAureus .geSidebarContainer.geSmLibsOpen .geS
   background: transparent !important;
 }
 
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody::-webkit-scrollbar,
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody::-webkit-scrollbar-track,
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody::-webkit-scrollbar-thumb,
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody::-webkit-scrollbar-corner {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+
 html body.geEditor.geSimpleModern.geAureus .geDiagramContainer {
   scrollbar-width: none !important;
 }
@@ -1050,7 +1065,8 @@ html body.geEditor.geSimpleModern.geAureus .geSmTags :is(.geSmTagName, .geSmTagE
 /* ----------------------------------------------------------------------------
  * 22. Suppress Native Scrollbars Where Custom Overlay Tracks Render
  * ---------------------------------------------------------------------------- */
-html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar {
+html body.geEditor.geSimpleModern.geAureus .geDiagramContainer::-webkit-scrollbar,
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmFormBody::-webkit-scrollbar {
   width: 0px !important;
   height: 0px !important;
   display: none !important;
@@ -1743,4 +1759,107 @@ html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker td {
 html body.geEditor.geSimpleModern.geAureus .geSmMenu .geInsertTablePicker td:is(.geActive, [style*="background-color"]:not([style*="transparent"]):not([style*="rgba(0, 0, 0, 0)"])) {
   background-color: color-mix(in srgb, var(--sm-accent) 30%, transparent) !important;
   border-color: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.22)) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 29. Settings Dialog (.geSmDialog) Disclosure Chevrons & Scrollbar Lane
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead .geSmSettingsToggle {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 22px 0 0 !important;
+  text-align: left !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead .geSmSettingsToggle::before,
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead .geSmSettingsToggle::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead .geSmSettingsToggle .geSmSfGlyph {
+  position: absolute !important;
+  right: 2px !important;
+  top: 50% !important;
+  width: 14px !important;
+  height: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--sm-text-3) !important;
+  pointer-events: none !important;
+  transform-origin: 50% 50% !important;
+  transition: transform 150ms ease !important;
+  transform: translateY(-50%) rotate(-90deg) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geDialog.geSmDialog .geSmSectionHead .geSmSettingsToggle[data-expanded="true"] .geSmSfGlyph {
+  transform: translateY(-50%) rotate(0deg) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 30. Circular Dialog & Panel Close Controls
+ * ---------------------------------------------------------------------------- */
+html body.geEditor.geSimpleModern.geAureus :is(
+  .geButton.geSmDialogClose,
+  .geDialogClose,
+  .geSmClose,
+  .geSmDialogClose,
+  .geSmPanelClose
+) {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  clip-path: circle(50% at 50% 50%) !important;
+  -webkit-clip-path: circle(50% at 50% 50%) !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+  transition: background-color var(--sm-fast, 120ms) var(--sm-ease, ease) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(
+  .geButton.geSmDialogClose,
+  .geDialogClose,
+  .geSmClose,
+  .geSmDialogClose,
+  .geSmPanelClose
+):hover {
+  border-radius: 50% !important;
+  clip-path: circle(50% at 50% 50%) !important;
+  -webkit-clip-path: circle(50% at 50% 50%) !important;
+  background-color: var(--sm-surface-2, rgba(255, 255, 255, 0.14)) !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus :is(
+  .geButton.geSmDialogClose,
+  .geDialogClose,
+  .geSmClose,
+  .geSmDialogClose,
+  .geSmPanelClose
+):active,
+html body.geEditor.geSimpleModern.geAureus [data-aureus-close-pressed="1"] {
+  border-radius: 50% !important;
+  clip-path: circle(50% at 50% 50%) !important;
+  -webkit-clip-path: circle(50% at 50% 50%) !important;
+  background: var(--sm-surface-3, rgba(255, 255, 255, 0.24)) !important;
+  color: var(--sm-text) !important;
+  opacity: 1 !important;
 }

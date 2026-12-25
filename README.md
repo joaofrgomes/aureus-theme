@@ -9,7 +9,7 @@
 ## Requirements
 
 - **macOS:** Big Sur (macOS 11) through Golden Gate (macOS 27+).
-- **draw.io Desktop:** Tested against **v32.8.8–v33.0.6** (installed in `/Applications/draw.io.app`, `~/Applications/draw.io.app`, or any custom path passed to the installer). *Earlier releases (such as `v32.8.0`) used different minified Theme menu identifiers in `app.min.js`, and newer unverified releases may require adjustments.*
+- **draw.io Desktop:** Tested against **v32.8.8–v33.0.9** (installed in `/Applications/draw.io.app`, `~/Applications/draw.io.app`, or any custom path passed to the installer). *Earlier releases (such as `v32.8.0`) used different minified Theme menu identifiers in `app.min.js`, and newer unverified releases may require adjustments.*
 - **Apple SF Symbols App (or SF Pro Fonts):** Required so Chromium/Electron can render Private Use Area (PUA) SF Symbols glyphs (chevrons, disclosure triangles, steppers, and checkmarks) in CSS `content` rules. Install Apple's **SF Symbols** app or **SF Pro** fonts from Apple's developer documentation if glyphs appear as missing-character boxes.
 
 ---
@@ -98,7 +98,7 @@ Under the hood, Aureus includes a theme-injection engine built on top of draw.io
 
 ## Status & Maintenance
 
-`v1.1 (14)` is published as an experimental snapshot – an exercise in art direction, typography and UX research, and AI-assisted prototyping. It is not supported for production use or upstream bug reports, and no ongoing maintenance schedule is promised. Forks, experiments, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
+`v1.1 (15)` is published as an experimental snapshot – an exercise in art direction, typography and UX research, and AI-assisted prototyping. It is not supported for production use or upstream bug reports, and no ongoing maintenance schedule is promised. Forks, experiments, and upstream adoption of any ideas or patterns are warmly encouraged under the **MIT License**.
 
 ---
 
@@ -125,4 +125,4 @@ Released under the [MIT License](LICENSE).
 
 *Art direction, typography & UX research by João Gomes / @joaofrgomes, adapted from the work of the draw.io and Apple teams, coded with Google Gemini.*
 
-![For draw.io Desktop](https://img.shields.io/badge/For%20draw.io%20Desktop-v32.8.8%E2%80%93v33.0.6-24292e?style=flat-square) ![macOS](https://img.shields.io/badge/Platform-macOS%2011%E2%80%9327-24292e?style=flat-square&logo=apple&logoColor=white) ![License: MIT](https://img.shields.io/badge/Licence-MIT-24292e?style=flat-square) ![Coded with Google Gemini](https://img.shields.io/badge/Coded%20with-Google%20Gemini-24292e?style=flat-square&logo=googlegemini&logoColor=white)
+![For draw.io Desktop](https://img.shields.io/badge/For%20draw.io%20Desktop-v32.8.8%E2%80%93v33.0.9-24292e?style=flat-square) ![macOS](https://img.shields.io/badge/Platform-macOS%2011%E2%80%9327-24292e?style=flat-square&logo=apple&logoColor=white) ![License: MIT](https://img.shields.io/badge/Licence-MIT-24292e?style=flat-square) ![Coded with Google Gemini](https://img.shields.io/badge/Coded%20with-Google%20Gemini-24292e?style=flat-square&logo=googlegemini&logoColor=white)
