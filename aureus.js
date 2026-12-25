@@ -1247,19 +1247,110 @@
   // --------------------------------------------------------------------------
   // 11. Runtime EditorUi Capture & Microtask-Safe DOM Mutation Observer
   // --------------------------------------------------------------------------
+  let appMenuUpdateRaf = null;
+
+  const scheduleAppMenuUpdateFallback = () => {
+    if (typeof window.__aureusScheduleAppMenuUpdate === 'function') {
+      window.__aureusScheduleAppMenuUpdate();
+      return;
+    }
+    if (appMenuUpdateRaf != null) return;
+    appMenuUpdateRaf = requestAnimationFrame(() => {
+      appMenuUpdateRaf = null;
+      const ui = window.__aureusEditorUi;
+      if (!ui) return;
+      if (typeof ui.updateAppMenu === 'function') {
+        ui.updateAppMenu();
+      } else if (ui.menus && typeof ui.menus.updateAppMenu === 'function') {
+        ui.menus.updateAppMenu();
+      }
+    });
+  };
+
   const hookEditorUi = () => {
     if (window.EditorUi?.prototype && !EditorUi.prototype.__aureusHooked) {
       EditorUi.prototype.__aureusHooked = true;
-      ['init', 'setCurrentTheme', 'switchFromFusion', 'updateActionStates'].forEach((fn) => {
+      ['init', 'setCurrentTheme', 'switchFromFusion', 'updateActionStates', 'updateAppMenu'].forEach((fn) => {
         if (typeof EditorUi.prototype[fn] === 'function') {
           const orig = EditorUi.prototype[fn];
           EditorUi.prototype[fn] = function (...args) {
             if (!window.__aureusEditorUi) window.__aureusEditorUi = this;
-            return orig.apply(this, args);
+            const res = orig.apply(this, args);
+            if (fn === 'updateActionStates' || fn === 'setCurrentTheme') {
+              scheduleAppMenuUpdateFallback();
+            }
+            return res;
           };
         }
       });
     }
+  };
+
+  window.__aureusTogglePages = () => {
+    const ui = window.__aureusEditorUi;
+    if (!ui) return false;
+
+    if (typeof ui.isSimplePagesHostAvailable === 'function' && ui.isSimplePagesHostAvailable()) {
+      ui.toggleSimplePagesHost?.();
+    } else {
+      ui.togglePageOverview?.(ui.smPagesBtn || null);
+    }
+
+    requestAnimationFrame(() => {
+      if (typeof syncCanvasOverlays === 'function') syncCanvasOverlays();
+      scheduleAppMenuUpdateFallback();
+    });
+    return true;
+  };
+
+  window.__aureusGetPagesMenuState = (uiArg) => {
+    const ui = uiArg || window.__aureusEditorUi;
+    if (!ui) return { available: false, checked: false, label: 'Pages' };
+
+    const available =
+      (typeof ui.isSimplePagesHostAvailable === 'function' && ui.isSimplePagesHostAvailable()) ||
+      typeof ui.togglePageOverview === 'function';
+    const label = (typeof mxResources !== 'undefined' && mxResources.get)
+      ? (mxResources.get('pages') || 'Pages')
+      : 'Pages';
+    const dockedPages = document.querySelector('.geSmPageOverview.geSmPageOverviewDocked');
+    const dockedPagesVisible = !!(dockedPages && dockedPages.offsetParent !== null);
+    const formatPanelVisible = (typeof ui.isFormatPanelVisible === 'function')
+      ? !!ui.isFormatPanelVisible()
+      : true;
+    const checked = dockedPagesVisible || (ui.currentPanelHost === 'pages' && formatPanelVisible);
+
+    return { available, checked, label };
+  };
+
+  window.__aureusBuildPagesViewMenuItem = (popupMenu, parent, uiArg) => {
+    const ui = uiArg || window.__aureusEditorUi;
+    if (!ui || !popupMenu || typeof popupMenu.addItem !== 'function') return null;
+
+    const state = window.__aureusGetPagesMenuState(ui);
+    if (!state.available) return null;
+
+    const invokePagesToggle = () => {
+      if (typeof window.__aureusTogglePages === 'function') {
+        window.__aureusTogglePages();
+      } else if (typeof ui.isSimplePagesHostAvailable === 'function' && ui.isSimplePagesHostAvailable()) {
+        ui.toggleSimplePagesHost?.();
+      } else {
+        ui.togglePageOverview?.(ui.smPagesBtn || null);
+      }
+      scheduleAppMenuUpdateFallback();
+    };
+
+    const pagesRow = popupMenu.addItem(state.label, null, invokePagesToggle, parent);
+    if (pagesRow != null) {
+      if (typeof pagesRow.activate !== 'function') {
+        pagesRow.activate = invokePagesToggle;
+      }
+      pagesRow.appMenuKey = 'aureusPagesPanel';
+      pagesRow.appMenuToggle = true;
+      pagesRow.setAttribute('aria-checked', String(state.checked));
+    }
+    return pagesRow;
   };
 
   let menuRafPending = false;
@@ -1336,6 +1427,7 @@
         });
         syncCanvasOverlays();
         syncDialogOverlays();
+        scheduleAppMenuUpdateFallback();
       });
     }
   };

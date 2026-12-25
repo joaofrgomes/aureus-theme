@@ -130,7 +130,7 @@ PY
 print_patcher_header() {
   {
     echo ""
-    echo "============== Aureus theme patcher v1.1 (15) for draw.io desktop =============="
+    echo "============== Aureus theme patcher v1.1 (16) for draw.io desktop =============="
     echo ""
   } >&2
 }
@@ -734,7 +734,6 @@ view_helper_iife = """(function(ui, popupMenu, parent) {
       }
     }, parent);
     if (pageRow != null) {
-      pageRow.appMenuKey = "aureusPagePanel";
       pageRow.appMenuToggle = true;
       pageRow.setAttribute("aria-checked", String(isPagePanelActive));
       addedRows.unshift(pageRow);
@@ -746,6 +745,59 @@ view_helper_iife = """(function(ui, popupMenu, parent) {
         var rowParent = row.parentNode || container;
         if (rowParent === container && row !== firstExisting) {
           container.insertBefore(row, firstExisting);
+        }
+      }
+    }
+
+    var pagesHost = null;
+    for (var pIdx = 0; pIdx < hosts.length; pIdx++) {
+      if (hosts[pIdx] && hosts[pIdx].id === "pages") { pagesHost = hosts[pIdx]; break; }
+    }
+    var pagesAvailable = (pagesHost != null && (!pagesHost.isAvailable || pagesHost.isAvailable(ui))) ||
+      typeof ui.showPanelHost === "function";
+    if (pagesAvailable) {
+      var pagesLabel = (typeof mxResources !== "undefined" && mxResources.get) ? (mxResources.get("pages") || "Pages") : "Pages";
+      var dockedPages = document.querySelector(".geSmPageOverview.geSmPageOverviewDocked");
+      var dockedPagesVisible = !!(dockedPages && dockedPages.offsetParent !== null);
+      var isPagesActive = (ui.currentPanelHost === "pages") || dockedPagesVisible;
+      var pagesRow = popupMenu.addItem(pagesLabel, null, function() {
+        if (typeof ui.showPanelHost === "function") {
+          ui.showPanelHost(ui.currentPanelHost === "pages" ? "format" : "pages");
+        }
+        if (typeof window.__aureusScheduleAppMenuUpdate === "function") {
+          window.__aureusScheduleAppMenuUpdate();
+        }
+      }, parent);
+      if (pagesRow != null) {
+        pagesRow.appMenuToggle = true;
+        pagesRow.setAttribute("aria-checked", String(isPagesActive));
+        var tbody = (popupMenu.table && popupMenu.table.tBodies && popupMenu.table.tBodies[0]) || popupMenu.body || parent;
+        if (tbody && pagesRow.parentNode === tbody) {
+          var actionLabels = ["action", "ação"];
+          if (typeof mxResources !== "undefined" && mxResources.get) {
+            var resAction = mxResources.get("action");
+            if (resAction) actionLabels.push(String(resAction).trim().toLowerCase());
+          }
+          var actionRow = null;
+          for (var r = tbody.firstChild; r != null; r = r.nextSibling) {
+            if (r === pagesRow || !r.cells || r.cells.length < 2) continue;
+            var lbl = String((r.cells[1].textContent || "")).trim().toLowerCase();
+            if (r.getAttribute("role") !== "separator" && actionLabels.indexOf(lbl) !== -1) {
+              actionRow = r;
+              break;
+            }
+          }
+          if (actionRow) {
+            var sep = actionRow.nextSibling;
+            while (sep && sep.getAttribute && sep.getAttribute("role") !== "separator") {
+              sep = sep.nextSibling;
+            }
+            if (sep && sep.parentNode === tbody) {
+              tbody.insertBefore(pagesRow, sep);
+            } else if (actionRow.nextSibling) {
+              tbody.insertBefore(pagesRow, actionRow.nextSibling);
+            }
+          }
         }
       }
     }

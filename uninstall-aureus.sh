@@ -63,7 +63,7 @@ DEMO_TARGET_REAL=$(_resolve_path "${AUREUS_TARGET_APP_DEMO:-}")
 print_uninstaller_header() {
   {
     echo ""
-    echo "============ Aureus theme uninstaller v1.1 (15) for draw.io desktop ============"
+    echo "============ Aureus theme uninstaller v1.1 (16) for draw.io desktop ============"
     echo ""
   } >&2
 }

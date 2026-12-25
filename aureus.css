@@ -1355,7 +1355,22 @@ html.geAureusAlwaysScrollbars body.geEditor.geSimpleModern.geAureus .geSmZoomBar
   translate: -10px -10px !important;
 }
 
-html body.geEditor.geSimpleModern.geAureus :is(.geSmPopover, .geShapePicker, .geSmToolbarPanel, .geSmNextStep, .geSmInlineList, .geSmTagSuggest, .geCommentMentionMenu, .geSmPastePopover, .geSmMarkupPopover, .geSmChatPopover, .geSmOptionInfoTip, .geSmPageOverview, .geSmStyleSearchList, .geSmToast, .geStatusAlert, .geHint, .geSmInlineToolbar, .geOmnibox.geSmOmnibox, .geOmnibox.geOmniboxAnchored) {
+html body.geEditor.geSimpleModern.geAureus :is(.geSmPopover, .geShapePicker, .geSmToolbarPanel, .geSmNextStep, .geSmInlineList, .geSmTagSuggest, .geCommentMentionMenu, .geSmPastePopover, .geSmMarkupPopover, .geSmChatPopover, .geSmOptionInfoTip, .geSmStyleSearchList, .geSmToast, .geStatusAlert, .geHint, .geSmInlineToolbar, .geOmnibox.geSmOmnibox, .geOmnibox.geOmniboxAnchored) {
+  border: none !important;
+  box-shadow:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.85)),
+    inset 0 0 0 0.5px light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.24)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.10)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55)) !important;
+}
+
+/* Docked Pages overview: clear 4-edge halo/shadow while keeping popover/sheet elevation */
+html body.geEditor.geSimpleModern.geAureus .geSmPageOverview.geSmPageOverviewDocked {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html body.geEditor.geSimpleModern.geAureus .geSmPageOverview:not(.geSmPageOverviewDocked) {
   border: none !important;
   box-shadow:
     0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.85)),
@@ -1396,7 +1411,6 @@ html body.geEditor.geSimpleModern.geAureus :is(.geFormatContainer, .geSidebarCon
   box-shadow: none !important;
   border-radius: 0 !important;
 }
-
 
 /* ----------------------------------------------------------------------------
  * 26. Native macOS NSMenu Geometry, Theme Switcher Pill, & Row Layout
